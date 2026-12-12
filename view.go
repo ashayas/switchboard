@@ -251,6 +251,7 @@ func (v *View) menus() []caution.Menu {
 		{Title: "Session", Items: []caution.MenuItem{
 			{Title: "Write a Message", Key: platform.ModKey + "+l", OnPick: v.unlessTour(v.focusInput)},
 			{Title: "Next Session That Needs You", Key: platform.ModKey + "+j", OnPick: v.unlessTour(v.nextWaiting)},
+			{Title: "Interrupt the Turn", Key: platform.ModKey + "+.", OnPick: v.unlessTour(v.interruptTarget)},
 		}},
 		{Title: "View", Items: []caution.MenuItem{
 			{Title: "Commands…", Key: platform.ModKey + "+k", OnPick: v.unlessTour(v.openPalette)},

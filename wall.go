@@ -742,6 +742,12 @@ func (v *View) target() *Agent {
 	return nil
 }
 
+func (v *View) interruptTarget() {
+	if a := v.target(); a != nil {
+		a.Interrupt()
+	}
+}
+
 func (v *View) answer(allow, always bool) {
 	a := v.target()
 	if a == nil {
@@ -830,11 +836,7 @@ func (v *View) bindKeys() {
 		v.focusCommand()
 	})
 	on(platform.ModKey+"+j", v.nextWaiting)
-	on(platform.ModKey+"+.", func() {
-		if a := v.target(); a != nil {
-			a.Interrupt()
-		}
-	})
+	on(platform.ModKey+"+.", v.interruptTarget)
 	on(platform.ModKey+"+e", func() {
 		if a := v.target(); a != nil && len(a.Snapshot().Queued) > 0 {
 			v.openFocus(a)
@@ -879,11 +881,7 @@ func (v *View) bindKeys() {
 	on(platform.ModKey+"+y", func() { v.answer(true, false) })
 	on(platform.ModKey+"+shift+y", func() { v.answer(true, true) })
 	on(platform.ModKey+"+shift+d", func() { v.answer(false, false) })
-	on(".", func() {
-		if a := v.target(); a != nil {
-			a.Interrupt()
-		}
-	})
+	on(".", v.interruptTarget)
 	on("r", func() {
 		if a := v.target(); a != nil {
 			v.openRename(a)
