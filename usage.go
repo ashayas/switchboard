@@ -259,13 +259,10 @@ func setChanged(n *caution.Node, k string, v any) {
 }
 
 func resetText(resets, now time.Time) string {
-	switch {
-	case resets.IsZero():
+	if resets.IsZero() {
 		return ""
-	case resets.Sub(now) < 24*time.Hour:
-		return "resets " + resets.Format("15:04")
 	}
-	return "resets " + resets.Format("Mon 15:04")
+	return "resets " + uiResets(resets, now)
 }
 
 func limitPct(used float64) string { return fmt.Sprintf("%.0f%%", used) }
@@ -545,13 +542,13 @@ func limitRow(l Limits, ok bool, why string, now time.Time) any {
 		}
 		row[name+"_used_percent"] = used
 		if !resets.IsZero() {
-			row[name+"_resets"] = resets.Format(time.RFC3339)
+			row[name+"_resets"] = resets.Local().Format(time.RFC3339)
 		}
 	}
 	window("five_hour", l.HasFive, l.Five, l.FiveResets)
 	window("weekly", l.HasWeek, l.Week, l.WeekResets)
 	if !l.Read.IsZero() {
-		row["read"] = l.Read.Format(time.RFC3339)
+		row["read"] = l.Read.Local().Format(time.RFC3339)
 	}
 	return row
 }

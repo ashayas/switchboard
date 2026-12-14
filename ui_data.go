@@ -162,9 +162,9 @@ func uiResets(at, now time.Time) string {
 	case at.IsZero():
 		return ""
 	case at.Sub(now) < 24*time.Hour:
-		return at.Format("15:04")
+		return at.Local().Format("15:04")
 	}
-	return at.Format("Mon 15:04")
+	return at.Local().Format("Mon 15:04")
 }
 
 func uiLimits(all map[string]Limits, now time.Time) []any {
