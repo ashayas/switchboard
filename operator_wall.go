@@ -26,7 +26,10 @@ func operatorMark(o Operator, size float64) *caution.Node {
 
 func (v *View) operatorName(o Operator, size float64, clipAt int) *caution.Node {
 	id, name := o.ID, clip(o.Name, clipAt)
-	w, _ := v.s.MeasureText(name, size, caution.TextOpts{Weight: 600})
+	w := textW(name, size, false)
+	if v.s != nil {
+		w, _ = v.s.MeasureText(name, size, caution.TextOpts{Weight: 600})
+	}
 	return caution.Panel().W(w+1).H(size+6).Kids(
 		caution.Label(name).FontSize(size).Weight(600).Color(operatorInk(o)).Anchor(caution.A{Left: px(0), CenterY: px(0)}),
 		caution.Glass().Anchor(fill()).Tip("Open "+o.Name+"'s page").OnPick(func(_, _ float64, _ *caution.Node) { v.openOperator(id) }),
