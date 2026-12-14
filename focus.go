@@ -703,7 +703,9 @@ func (f *focusView) syncFeed(s Snapshot) {
 			f.refreshEntry(&f.shown[i], e)
 		}
 	}
-	f.find.refresh()
+	if f.find != nil {
+		f.find.refresh()
+	}
 }
 
 func (sh *shown) built() bool { return sh.body != nil }
