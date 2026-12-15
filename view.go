@@ -481,6 +481,7 @@ func (v *View) buildConsole() *caution.Node {
 		v.keepBarDraft()
 	})
 	v.cmd.OnSubmit(v.submitBar)
+	v.cmd.OnLargePaste(v.largePaste(d))
 	v.barPick = newBarPicker(v)
 	return caution.Panel().Dock("bottom").H(consoleH).Bg("$titlebar").Clips().Kids(
 		caution.Panel().H(1).Bg("$edgeSoft").Anchor(caution.A{Left: px(0), Right: px(0), Top: px(0)}),

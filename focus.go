@@ -356,6 +356,7 @@ func (f *focusView) build() {
 	})
 	f.composer.OnTab(f.mention.tab)
 	f.composer.OnSubmit(f.submit)
+	f.composer.OnLargePaste(f.v.largePaste(a))
 	f.tray = newTray(f.v, "$panel")
 	f.tray.imgs = draft.Images
 	f.tray.draw()
