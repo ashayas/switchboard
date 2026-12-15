@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.1
+
+- Fixes
+
 ## 0.38.0
 
 - Added search in sessions
