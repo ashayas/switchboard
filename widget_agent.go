@@ -21,7 +21,7 @@ const widgetTriggers = "Use show_widget on your own, without waiting to be asked
 	"Still write your answer in prose; the widget goes alongside it, not instead of it. " +
 	"Ask the user questions with AskUserQuestion, never with a buttons or form widget."
 
-const sessionPrompt = "Switchboard shows this conversation in a window that renders widgets from the show_widget tool. " + widgetTriggers + " " + notesPrompt
+const sessionPrompt = "Switchboard shows this conversation in a window that renders widgets from the show_widget tool. " + widgetTriggers + " " + notesPrompt + " " + tellPrompt
 
 func (a *Agent) ShowWidget(args map[string]any) (string, error) {
 	w, err := widget.Parse(args)

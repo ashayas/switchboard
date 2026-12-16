@@ -596,7 +596,7 @@ func (a *Agent) blockingPrompt(denyPending bool) *Pending {
 }
 
 func turnSource(msgs []Queued) string {
-	var user, disp, sb, scr bool
+	var user, disp, sb, scr, ses bool
 	for _, q := range msgs {
 		switch {
 		case q.From == "dispatcher":
@@ -605,6 +605,8 @@ func turnSource(msgs []Queued) string {
 			sb = true
 		case strings.HasPrefix(q.From, "script:"):
 			scr = true
+		case strings.HasPrefix(q.From, sessionOrigin):
+			ses = true
 		default:
 			user = true
 		}
@@ -618,6 +620,8 @@ func turnSource(msgs []Queued) string {
 		return "user"
 	case disp:
 		return "dispatcher"
+	case ses:
+		return "session"
 	case sb:
 		return "switchboard"
 	}
@@ -625,7 +629,7 @@ func turnSource(msgs []Queued) string {
 }
 
 func userFrom(from string) string {
-	if from == "dispatcher" || from == "switchboard" || strings.HasPrefix(from, "script:") {
+	if from == "dispatcher" || from == "switchboard" || strings.HasPrefix(from, "script:") || strings.HasPrefix(from, sessionOrigin) {
 		return from
 	}
 	return "user"

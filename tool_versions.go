@@ -14,7 +14,9 @@ func dispatcherTools() []map[string]any {
 	return append(append(append(append(append(append(append([]map[string]any(nil), toolDefs...), themeToolDefs...), spriteToolDefs...), uiToolDefs...), scriptToolDefs...), operatorToolDefs...), workSinceToolDef, widgetToolDef, reportToolDef)
 }
 
-func sessionTools() []map[string]any { return []map[string]any{widgetToolDef, annotateToolDef} }
+func sessionTools() []map[string]any {
+	return []map[string]any{widgetToolDef, annotateToolDef, tellToolDef}
+}
 
 func sessionToolsFor(m Meta) []map[string]any {
 	tools := sessionTools()

@@ -247,6 +247,9 @@ func claudeApply(a *Agent, p *proc, m map[string]any) bool {
 		a.live()
 		return true
 	case "user":
+		if claudePeerMessage(a, m) {
+			return true
+		}
 		if replay, _ := m["isReplay"].(bool); replay {
 			return !a.replaying && a.consumed()
 		}
@@ -664,6 +667,9 @@ func claudeReplayLine(a *Agent, m map[string]any) {
 			claudeCompacted(a, m)
 		}
 	case "user":
+		if claudePeerMessage(a, m) {
+			return
+		}
 		meta, _ := m["isMeta"].(bool)
 		summary, _ := m["isCompactSummary"].(bool)
 		if meta || summary {
@@ -683,6 +689,9 @@ func claudeReplayLine(a *Agent, m map[string]any) {
 		claudeApply(a, nil, m)
 	case "attachment":
 		att, _ := m["attachment"].(map[string]any)
+		if att["type"] == "queued_command" && claudePeerMessage(a, att) {
+			return
+		}
 		if att["type"] != "queued_command" || att["commandMode"] != "prompt" {
 			return
 		}

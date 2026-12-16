@@ -29,6 +29,7 @@ var turnByReport = map[string]string{
 	"user and dispatcher": " after messages from you and the user",
 	"switchboard":         " after a message from Switchboard",
 	"script":              " after a message from the user's script",
+	"session":             " after a message from another session",
 	"background":          " after its background work reported back",
 }
 
@@ -40,6 +41,7 @@ var turnByName = map[string]string{
 	"user and dispatcher": "you and the user",
 	"switchboard":         "Switchboard",
 	"script":              "the user's script",
+	"session":             "another session",
 	"background":          "its background work",
 }
 

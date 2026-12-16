@@ -566,6 +566,8 @@ func (f *focusView) showQueued(qs []Queued, st State) {
 		default:
 			if strings.HasPrefix(q.From, "script:") {
 				who = "Script"
+			} else if strings.HasPrefix(q.From, sessionOrigin) {
+				who = "Session"
 			}
 		}
 		var actions *caution.Node
@@ -957,6 +959,8 @@ func (f *focusView) addEntry(es []Entry, i int) shown {
 			gutter.SetText("Parent").SetColor("$inkDim")
 		case strings.HasPrefix(e.From, "script:"):
 			gutter.SetText("Script").SetColor("$inkDim").Tip("Sent by your script " + strings.TrimPrefix(e.From, "script:"))
+		case strings.HasPrefix(e.From, sessionOrigin):
+			gutter.SetText("Session").SetColor("$inkDim").Tip("Sent by session " + strings.TrimPrefix(e.From, sessionOrigin))
 		default:
 			gutter.SetText("You").SetColor("$accent")
 		}
