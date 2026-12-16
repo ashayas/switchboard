@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.38.3
+
+- Added a default worktree behaviour setting
+- Improved the visibility of agent notes in the changes view when they exist
+- Fixed sessions not knowing how to message the dispatcher on first ask
+
+## 0.38.2
+
+- Fixed large pastes freezing the app
+
 ## 0.38.1
 
 - Fixes
