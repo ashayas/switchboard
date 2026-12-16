@@ -8,6 +8,7 @@ import (
 
 	caution "github.com/nullentropy/caution"
 
+	"switchboard/platform"
 	"switchboard/repo"
 )
 
@@ -27,7 +28,7 @@ func changeSpots(fd fileDiff, notes []placedNote) []noteSpot {
 		if n.Path != fd.path {
 			continue
 		}
-		sp := noteSpot{id: n.ID, text: n.Text, from: -1}
+		sp := noteSpot{id: n.ID, text: n.Text, side: n.Side, from: -1}
 		for i, l := range fd.lines {
 			if no, ok := onSide(l, n.Side); ok && no >= n.at && no <= n.last {
 				if sp.from < 0 {
@@ -110,7 +111,7 @@ func matchNote(lines []diffLine, n placedNote) (noteSpot, bool) {
 				}
 			}
 			if ok {
-				return noteSpot{id: n.ID, text: n.Text, from: run[i], after: run[i+len(core)-1]}, true
+				return noteSpot{id: n.ID, text: n.Text, side: n.Side, from: run[i], after: run[i+len(core)-1]}, true
 			}
 		}
 		return noteSpot{}, false
@@ -149,16 +150,65 @@ func (p *changesPane) drawNotesButton() {
 	p.notesBtn.Clear()
 	n := len(p.c.notes)
 	hidden := p.f.a.Snapshot().Meta.NotesHidden
-	if n == 0 && !hidden {
-		p.notesBtn.W(0)
-		return
+	w := 0.0
+	if n > 0 || hidden {
+		label := "Hide notes"
+		if hidden {
+			label = fmt.Sprintf("Show notes (%d)", n)
+		}
+		row := caution.HStack().Gap(6).Align("center").Anchor(fill())
+		if order := p.noteOrder(); len(order) > 0 {
+			at := noteCount(len(order))
+			if i := p.noteAt(order); i >= 0 {
+				at = fmt.Sprintf("Note %d of %d", i+1, len(order))
+			}
+			atW := textW(fmt.Sprintf("Note %d of %d", len(order), len(order)), 12, false) + 8
+			row.Kids(
+				arrowButton("↑", "Previous note ("+platform.ShiftLabel+"N)", func() { p.nextNote(-1) }),
+				caution.Panel().W(atW).H(28).Kids(
+					caution.Label(at).FontSize(12).Color("$inkDim").Anchor(caution.A{CenterX: px(0), CenterY: px(0)})),
+				arrowButton("↓", "Next note (N)", func() { p.nextNote(1) }),
+				caution.Panel().W(4),
+			)
+			w += 28 + atW + 28 + 4 + 4*6
+		}
+		btnW := textW(label, 13, false) + 28
+		row.Add(caution.Panel().W(btnW).H(28).Kids(
+			caution.Button(label).Tip("Notes the agent wrote on why it changed these lines").OnClick(p.toggleNotes).Anchor(fill())))
+		w += btnW
+		p.notesBtn.Add(row)
 	}
-	label := "Hide notes"
-	if hidden {
-		label = fmt.Sprintf("Show notes (%d)", n)
+	p.notesBtn.W(w)
+	p.titles.Anchor(caution.A{Left: px(58), Right: px(w + 110), CenterY: px(0)})
+}
+
+func noteCount(n int) string {
+	if n == 1 {
+		return "1 note"
 	}
-	p.notesBtn.W(textW(label, 13, false) + 28).Add(
-		caution.Button(label).Tip("Notes the agent wrote on why it changed these lines").OnClick(p.toggleNotes).Anchor(fill()))
+	return fmt.Sprintf("%d notes", n)
+}
+
+func noteBadgeW(n int) float64 {
+	if n == 0 {
+		return 0
+	}
+	return textW(fmt.Sprint(n), 11, false) + 28
+}
+
+func (p *changesPane) noteBadge(path string, n int) *caution.Node {
+	if n == 0 {
+		return caution.Panel().W(0)
+	}
+	bg, ink, tip := "$accent", "$bg", noteCount(n)+" from the agent. Click to go to the first."
+	if p.f.a.Snapshot().Meta.NotesHidden {
+		bg, ink, tip = "$control", "$inkFaint", noteCount(n)+" from the agent, hidden"
+	}
+	return caution.Panel().W(noteBadgeW(n)).H(18).Radius(9).Bg(bg).Kids(
+		caution.HStack().Gap(4).Align("center").Anchor(caution.A{CenterX: px(0), CenterY: px(0)}).Kids(
+			icon(icNote, 11, ink),
+			caution.Label(fmt.Sprint(n)).FontSize(11).Weight(700).Color(ink)),
+		caution.Glass().HoverFill("$hover").Anchor(fill()).Tip(tip).OnPick(func(_, _ float64, _ *caution.Node) { p.firstNote(path) }))
 }
 
 func (p *changesPane) spots(fd fileDiff) []noteSpot {
@@ -254,22 +304,48 @@ func (p *changesPane) noteOrder() []noteRef {
 	return out
 }
 
+func (p *changesPane) noteAt(order []noteRef) int {
+	return slices.Index(order, noteRef{p.sel, p.dv.focus})
+}
+
 func (p *changesPane) nextNote(dir int) {
 	order := p.noteOrder()
 	if len(order) == 0 {
 		return
 	}
-	i := slices.IndexFunc(order, func(r noteRef) bool { return r.path == p.sel && r.id == p.dv.focus })
-	switch {
-	case i >= 0:
-		i = (i + dir + len(order)) % len(order)
-	case dir < 0:
-		i = len(order) - 1
-	default:
-		i = 0
+	i := p.noteAt(order)
+	if i >= 0 {
+		p.goToNote(order[(i+dir+len(order))%len(order)])
+		return
 	}
-	if order[i].path != p.sel {
-		p.pick(order[i].path)
+	here := p.find(p.sel)
+	next := slices.IndexFunc(order, func(r noteRef) bool { return p.find(r.path) >= here })
+	if next < 0 {
+		next = len(order)
 	}
-	p.dv.reveal(order[i].id)
+	if dir < 0 {
+		next += len(order) - 1
+	}
+	p.goToNote(order[next%len(order)])
+}
+
+func (p *changesPane) firstNote(path string) {
+	order := p.noteOrder()
+	i := slices.IndexFunc(order, func(r noteRef) bool { return r.path == path })
+	if i < 0 {
+		p.pick(path)
+		return
+	}
+	p.goToNote(order[i])
+}
+
+func (p *changesPane) goToNote(r noteRef) {
+	if r.path != p.sel {
+		p.pick(r.path)
+		if row := p.rows[r.path]; row != nil {
+			row.Reveal()
+		}
+	}
+	p.dv.reveal(r.id)
+	p.drawNotesButton()
 }

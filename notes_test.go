@@ -463,7 +463,8 @@ func TestDismissingANoteRemovesItForGood(t *testing.T) {
 	if row < 0 {
 		t.Fatal("the note is not shown")
 	}
-	p.dv.press(p.dv.w-diffBarW-10, float64(row)*diffRowH+5)
+	dismiss := p.dv.cards[0].hits[0]
+	p.dv.press(p.dv.cardLeft()+dismiss.x0+8, float64(row)*diffRowH+noteCardGap+8)
 	if notes := zaphod.Snapshot().Meta.Notes; len(notes) != 0 {
 		t.Fatalf("after dismiss: %+v", notes)
 	}

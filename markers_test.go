@@ -44,8 +44,8 @@ func TestNextNoteWalksEveryNoteAcrossFilesInOrder(t *testing.T) {
 		t.Fatalf("N went to %s %s", p.sel, p.dv.focus)
 	}
 	lit := false
-	for _, r := range p.dv.rows {
-		if r.note.Prop("text") != "" && r.box.Prop("bg") == "$control" {
+	for _, c := range p.dv.cards {
+		if c.id == p.dv.focus && c.node.Parent() != nil && c.node.Prop("borderColor") == "$accent" {
 			lit = true
 		}
 	}

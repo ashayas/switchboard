@@ -30,6 +30,7 @@ type changesPane struct {
 	sel, want          string
 	rows               map[string]*caution.Node
 	notesBtn, selBar   *caution.Node
+	titles             *caution.Node
 }
 
 func newChangesPane(f *focusView) *changesPane {
@@ -129,13 +130,14 @@ func (p *changesPane) build() {
 	f := p.f
 	p.notesBtn = caution.Panel().H(28).W(0)
 	p.sum = caution.Label("").FontSize(12).Color("$inkFaint")
+	p.titles = caution.VStack().Gap(3).Clips().Anchor(caution.A{Left: px(58), Right: px(160), CenterY: px(0)}).Kids(
+		caution.Label("Changes · "+clip(f.a.Snapshot().Meta.Title, 40)).FontSize(15).Weight(650),
+		p.sum,
+	)
 	top := caution.Panel().Dock("top").H(changesTopH).Bg("$titlebar").Kids(
 		caution.HStack().Gap(8).Align("center").Anchor(caution.A{Left: px(14), CenterY: px(0)}).Kids(
 			iconButton(icBack, "Back to the conversation (Esc)", p.close)),
-		caution.VStack().Gap(3).Anchor(caution.A{Left: px(58), Right: px(160), CenterY: px(0)}).Kids(
-			caution.Label("Changes · "+clip(f.a.Snapshot().Meta.Title, 40)).FontSize(15).Weight(650),
-			p.sum,
-		),
+		p.titles,
 		caution.HStack().Gap(8).Align("center").Anchor(caution.A{Right: px(14), CenterY: px(0)}).Kids(
 			p.notesBtn,
 			p.stageBtn(),
@@ -146,6 +148,8 @@ func (p *changesPane) build() {
 	p.dv = newDiffView()
 	p.dv.measure = p.diffSize
 	p.dv.onDismiss = f.dismissNote
+	p.dv.onLink = f.v.openLink
+	p.dv.onTick = func(id string) { p.goToNote(noteRef{p.sel, id}) }
 	p.dv.actions = p.hunkActions
 	p.dv.onSelect = p.selected
 	p.selBar = caution.Panel().H(48).W(0).Radius(8).Bg("$panel").Border("$edgeSoft", 1).
@@ -291,14 +295,20 @@ func (p *changesPane) fileRow(fd fileDiff) *caution.Node {
 	word, tok := statusInfo(fd.status)
 	dir, base := path.Split(fd.path)
 	statW := p.statWidth(fd)
+	notes := notesIn(p.c.notes, fd.path)
+	right := 8.0
+	if notes > 0 {
+		right += noteBadgeW(notes) + 6
+	}
 	row := caution.Panel().H(30).Radius(6).Tip(fd.path).Kids(
 		caution.Label(word[:1]).FontSize(11).Weight(700).Mono().Color(tok).Anchor(caution.A{Left: px(8), CenterY: px(0)}),
-		caution.HStack().Gap(6).Align("center").Clips().Anchor(caution.A{Left: px(26), Right: px(statW + 14), CenterY: px(0)}).Kids(
+		caution.HStack().Gap(6).Align("center").Clips().Anchor(caution.A{Left: px(26), Right: px(right + statW + 6), CenterY: px(0)}).Kids(
 			caution.Label(base).FontSize(12).Weight(600),
 			caution.Label(dir).FontSize(11).Color("$inkFaint").Clips().Fill(1),
 		),
-		p.statNode(fd).Anchor(caution.A{Right: px(8), CenterY: px(0)}).W(statW),
+		p.statNode(fd).Anchor(caution.A{Right: px(right), CenterY: px(0)}).W(statW),
 		caution.Glass().HoverFill("$hover").Anchor(fill()).OnPick(func(_, _ float64, _ *caution.Node) { p.pick(fd.path) }),
+		p.noteBadge(fd.path, notes).Anchor(caution.A{Right: px(8), CenterY: px(0)}),
 	)
 	p.rows[fd.path] = row
 	return row
@@ -333,7 +343,7 @@ func flagSpans(fd fileDiff) []caution.Span {
 }
 
 func (p *changesPane) statWidth(fd fileDiff) float64 {
-	n := noteSpansW(notesIn(p.c.notes, fd.path), 11)
+	n := 0.0
 	if f := fileFlag(fd); f != "" {
 		n += textW(f+"  ", 11, false)
 	}
@@ -344,12 +354,11 @@ func (p *changesPane) statWidth(fd fileDiff) float64 {
 }
 
 func (p *changesPane) statNode(fd fileDiff) *caution.Node {
-	notes := noteSpans(notesIn(p.c.notes, fd.path))
 	stat := statSpans(fd.added, fd.deleted)
 	if fd.binary {
 		stat = []caution.Span{{Text: "binary", Mono: true, Color: "$inkFaint"}}
 	}
-	return caution.RichText(append(append(flagSpans(fd), stat...), notes...)...).FontSize(11)
+	return caution.RichText(append(flagSpans(fd), stat...)...).FontSize(11)
 }
 
 func (p *changesPane) pick(path string) {
@@ -360,7 +369,7 @@ func (p *changesPane) pick(path string) {
 	if old := p.rows[p.sel]; old != nil {
 		old.Bg("")
 	}
-	same, top := p.sel == path && p.dv.node.Parent() != nil, p.dv.top
+	same, top, focus := p.sel == path && p.dv.node.Parent() != nil, p.dv.top, p.dv.focus
 	p.sel = path
 	if row := p.rows[path]; row != nil {
 		row.Bg("$control")
@@ -377,6 +386,7 @@ func (p *changesPane) pick(path string) {
 			caution.Label(word).FontSize(11).Weight(650).Color(tok),
 			caution.Label(title).FontSize(12).Mono().Clips().Fill(1),
 			p.statNode(fd).W(p.statWidth(fd)),
+			p.noteBadge(fd.path, notesIn(p.c.notes, fd.path)),
 		),
 	)
 	switch {
@@ -399,10 +409,11 @@ func (p *changesPane) pick(path string) {
 		p.dv.setLines(fd.lines, foot)
 		p.dv.setNotes(p.spots(fd))
 		if same {
-			p.dv.top = top
+			p.dv.top, p.dv.focus = top, focus
 			p.dv.bind()
 		}
 	}
+	p.drawNotesButton()
 }
 
 func (p *changesPane) message(text string) {

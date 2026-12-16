@@ -1176,6 +1176,7 @@ func (f *focusView) showDiff(sh *shown, e Entry) *diffView {
 	dv.still()
 	dv.measure = func() (float64, float64) { return f.inlineW(), 1e6 }
 	dv.onDismiss, dv.grow = f.dismissNote, true
+	dv.onLink = f.v.openLink
 	dv.setLines(lines, "")
 	dv.setNotes(spots)
 	dv.node.H(dv.contentH()).Radius(6)
