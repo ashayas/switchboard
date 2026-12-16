@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"context"
 	"crypto/rand"
 	"fmt"
 	"log"
@@ -218,6 +219,10 @@ type Agent struct {
 	TurnFrom time.Time
 	Err      string
 
+	finish       *finishStatus
+	finishCancel context.CancelFunc
+	finishRev    int
+
 	queue    []Queued
 	queueID  int
 	editing  int
@@ -347,6 +352,7 @@ type Snapshot struct {
 	Cleared        int
 	ReportedEffort string
 	Conflicts      []string
+	Finish         *finishStatus
 }
 
 func newID() string {
@@ -477,6 +483,7 @@ func (a *Agent) Snapshot() Snapshot {
 		Cost: a.Cost, CostUnknown: a.costUnknown, TurnFrom: a.TurnFrom, LastAt: a.lastAt, Err: a.Err, Station: a.station, Subs: a.subList(),
 		Marks: append([]Mark(nil), a.marks...), CtxUsed: a.ctxUsed, CtxWindow: a.ctxWindow,
 		Cleared: a.cleared, Queued: a.queued(), ReportedEffort: a.effortSeen, Conflicts: a.conflicts,
+		Finish: a.finishSnap(),
 	}
 }
 

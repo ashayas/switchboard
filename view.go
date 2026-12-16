@@ -53,6 +53,8 @@ type View struct {
 	hub *Hub
 
 	root, body, wall, empty    *caution.Node
+	prOpen                     *prDialog
+	prSeen                     map[*Agent]*prDraft
 	area, field                *caution.Node
 	wallStack, wallPark        *caution.Node
 	goals, uiGoals             *caution.Node
@@ -756,6 +758,7 @@ func (v *View) agentChanged(a *Agent) {
 			v.updateDispatcher(snap)
 		}
 		v.updateTile(a, snap)
+		v.finishChanged(a, snap)
 		if v.focus != nil {
 			v.updateRow(a, snap)
 			if v.focus.a == a {

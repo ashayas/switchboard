@@ -39,6 +39,7 @@ type tile struct {
 	pace     workPace
 	statBox  *caution.Node
 	statHit  bool
+	finRev   int
 }
 
 func icon(glyph string, size float64, color string) *caution.Node {
@@ -221,8 +222,12 @@ func (t *tile) update(s Snapshot) {
 	if len(s.Pending) > 0 {
 		key = s.Pending[0].ReqID
 	}
-	if stateChanged || key != t.pendKey {
-		t.pendKey = key
+	finRev := -1
+	if s.Finish != nil {
+		finRev = s.Finish.Rev
+	}
+	if stateChanged || key != t.pendKey || finRev != t.finRev {
+		t.pendKey, t.finRev = key, finRev
 		t.cardCut, t.rowCut = false, false
 		t.buildAction(s)
 		t.buildFix(s)
@@ -407,6 +412,16 @@ func statusSpans(s Snapshot) ([]caution.Span, string) {
 	} else if s.Meta.Host != "" && hostState(s.Meta.Host) != host.Connected {
 		spans, color = append(plainSpans("Offline: "+s.Meta.Host+" is unreachable  ·  "), spans...), "$stFail"
 	}
+	if f := s.Finish; f != nil {
+		switch {
+		case f.Err != "":
+			spans, color = plainSpans(finishTitle(f.CLI)+" failed: "+oneLine(f.Err)), "$stFail"
+		case f.Draft != nil:
+			spans, color = plainSpans(finishTitle(f.CLI)+" is ready to review"), "$stReady"
+		case f.Busy:
+			spans = append(plainSpans("Preparing the "+finishNouns[f.CLI]+"  ·  "), spans...)
+		}
+	}
 	if n := len(s.Queued); n > 0 {
 		spans = append(plainSpans(map[bool]string{true: "1 message pending", false: fmt.Sprintf("%d messages pending", n)}[n == 1]+"  ·  "), spans...)
 	}
@@ -511,6 +526,9 @@ func (t *tile) buildAction(s Snapshot) {
 				Tip(fmt.Sprintf("Move the conversation to the %s account, which has %.0f%% of its limit left", accountLabel(r.name), r.room)).
 				OnClick(func() { t.v.continueElsewhere(a, r) }))
 		}
+	}
+	if f := s.Finish; f != nil {
+		t.action.Add(caution.Button(finishLabels[f.CLI]).Tip("Show the " + finishNouns[f.CLI]).OnClick(func() { t.v.openPRDialog(a, f.CLI) }))
 	}
 }
 

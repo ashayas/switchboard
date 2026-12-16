@@ -306,12 +306,47 @@ func (f *focusView) showFinish(cli string) {
 	f.fitHead()
 }
 
+var finishNouns = map[string]string{"gh": "pull request", "glab": "merge request", "local": "squash merge"}
+
+func finishTitle(cli string) string {
+	n := finishNouns[cli]
+	return strings.ToUpper(n[:1]) + n[1:]
+}
+
+type prDialog struct {
+	a    *Agent
+	d    *caution.Node
+	sync func()
+}
+
+func (v *View) finishChanged(a *Agent, s Snapshot) {
+	if p := v.prOpen; p != nil && p.a == a && v.dialog == p.d {
+		p.sync()
+		return
+	}
+	f := s.Finish
+	if f == nil || f.Draft == nil || f.Err != "" || v.prSeen[a] == f.Draft {
+		return
+	}
+	v.markSeen(a, f.Draft)
+	if v.dialog == nil {
+		v.openPRDialog(a, f.CLI)
+	}
+}
+
+func (v *View) markSeen(a *Agent, d *prDraft) {
+	if v.prSeen == nil {
+		v.prSeen = map[*Agent]*prDraft{}
+	}
+	v.prSeen[a] = d
+}
+
 func (v *View) openPRDialog(a *Agent, cli string) {
 	m := a.Snapshot().Meta
-	noun := map[string]string{"gh": "pull request", "glab": "merge request", "local": "squash merge"}[cli]
+	noun := finishNouns[cli]
 	body := caution.VStack().Gap(6).Align("stretch").Anchor(caution.A{Left: px(20), Right: px(20), Top: px(16)})
 	buttons := caution.HStack().Gap(8).Anchor(caution.A{Right: px(20), Bottom: px(20)})
-	d := caution.Dialog(strings.ToUpper(noun[:1])+noun[1:]+" for "+m.WorkBranch).CardSize(640, 300).Kids(body, buttons)
+	d := caution.Dialog(finishTitle(cli)+" for "+m.WorkBranch).CardSize(640, 300).Kids(body, buttons)
 	lines, extra := 0, 0.0
 	fit := func() { d.CardSize(640, max(180, 110+float64(lines)*20+extra)) }
 	line := func(text, color string) {
@@ -330,17 +365,10 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 		body.Clear()
 		buttons.Clear()
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	go func() {
-		for ctx.Err() == nil {
-			time.Sleep(time.Second)
-			v.s.Update(func() {
-				if v.dialog != d {
-					cancel()
-				}
-			})
-		}
-	}()
+	closeDialog := func() {
+		a.editFinish(nil, func(f *finishStatus) { f.Err = "" })
+		v.closeDialog()
+	}
 	var load, finished func()
 	if cli == "local" {
 		finished = func() {
@@ -348,8 +376,17 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 			v.hub.refreshChanges(a)
 		}
 	}
-	var dr *prDraft
-	var use prDraft
+	var (
+		p       *prInfo
+		st      branchState
+		step    finishStep
+		job     *finishStatus
+		dr      *prDraft
+		use     prDraft
+		drafted bool
+		render  func()
+		ask     func()
+	)
 	act := func(label string, primary bool, fn func() error) *caution.Node {
 		b := caution.Button(label)
 		if primary {
@@ -359,15 +396,25 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 			if dr != nil {
 				use = *dr
 			}
+			drafted = false
+			a.editFinish(nil, func(f *finishStatus) { f.Err = "" })
 			reset()
 			line(label+"…", "$inkDim")
 			go func() {
 				err := fn()
+				if err != nil {
+					a.finishFailed(cli, err)
+				} else {
+					a.clearFinish()
+				}
 				v.s.Update(func() {
+					if v.dialog != d {
+						return
+					}
 					if err != nil {
 						reset()
 						line(err.Error(), "$stFail")
-						buttons.Kids(caution.Button("Close").OnClick(v.closeDialog), caution.Button("Try again").OnClick(load))
+						buttons.Kids(caution.Button("Close").OnClick(closeDialog), caution.Button("Try again").OnClick(load))
 						return
 					}
 					if finished == nil {
@@ -379,53 +426,34 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 			}()
 		})
 	}
-	var (
-		p       *prInfo
-		st      branchState
-		step    finishStep
-		drErr   error
-		waiting string
-		render  func()
-		ask     func()
-	)
-	ask = func() {
-		dr, drErr = nil, nil
-		needs := draftNeeds(cli, step)
-		waiting = "Asking the session to write the texts. If it asks for permission, answer it in the session."
-		if a.Snapshot().State.busy() || a.Snapshot().State == NeedsYou {
-			waiting = "The session is in a turn. Switchboard asks it to write the texts when the turn ends."
+	sync := func() {
+		if !drafted {
+			return
 		}
-		render()
-		prompt := draftPrompt(cli, m.WorkBranch, st.base, step)
-		go func() {
-			reply, err := v.hub.askDraft(ctx, a, prompt, func() {
-				v.s.Update(func() {
-					if v.dialog == d && dr == nil && drErr == nil {
-						waiting = "Asking the session to write the texts. If it asks for permission, answer it in the session."
-						render()
-					}
-				})
-			})
-			var got prDraft
-			if err == nil {
-				got, err = parseDraft(reply, needs)
-				got = v.hub.scripts.prDraft(a, got)
+		f := a.Snapshot().Finish
+		if f != nil && f.Draft != nil {
+			v.markSeen(a, f.Draft)
+		}
+		if f == nil && job == nil || f != nil && job != nil && f.Rev == job.Rev {
+			return
+		}
+		if f == nil || job == nil || f.Draft != job.Draft {
+			dr = nil
+			if f != nil && f.Draft != nil {
+				c := *f.Draft
+				dr = &c
 			}
-			v.s.Update(func() {
-				if v.dialog != d || errors.Is(err, context.Canceled) {
-					return
-				}
-				dr, drErr = &got, err
-				if err != nil {
-					dr = nil
-				}
-				render()
-			})
-		}()
+		}
+		job = f
+		render()
+	}
+	ask = func() {
+		v.hub.prepareDraft(a, cli, step, st.base)
+		sync()
 	}
 	render = func() {
 		reset()
-		buttons.Add(caution.Button("Close").OnClick(v.closeDialog))
+		buttons.Add(caution.Button("Close").OnClick(closeDialog))
 		if p != nil {
 			line(p.url, "$ink")
 			line("State: "+p.state, "$inkDim")
@@ -457,19 +485,23 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 			} else {
 				line(m.WorkBranch+" has no open "+noun+". Opening one pushes the branch.", "$inkDim")
 			}
+			if job != nil && job.Err != "" {
+				line(job.Err, "$stFail")
+			}
 			switch {
-			case drErr != nil:
-				line(drErr.Error(), "$stFail")
+			case dr == nil && (job == nil || !job.Busy):
 				buttons.Add(caution.Button("Ask again").OnClick(ask))
+			case dr == nil && job.Sent:
+				line("Asking the session to write the texts. If it asks for permission, answer it in the session.", "$inkDim")
 			case dr == nil:
-				line(waiting, "$inkDim")
+				line("The session is in a turn. Switchboard asks it to write the texts when the turn ends.", "$inkDim")
 			default:
 				needs := draftNeeds(cli, step)
 				if slices.Contains(needs, "commit") {
 					field("Commit message", caution.Textarea(dr.commit).Rows(3), 66, &dr.commit)
 				}
 				if slices.Contains(needs, "title") {
-					field(strings.ToUpper(noun[:1])+noun[1:]+" title", caution.TextField(dr.title), 30, &dr.title)
+					field(finishTitle(cli)+" title", caution.TextField(dr.title), 30, &dr.title)
 				}
 				if slices.Contains(needs, "body") {
 					field("Description", caution.Textarea(dr.body).Rows(10), 200, &dr.body)
@@ -526,6 +558,7 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 		}
 	}
 	load = func() {
+		drafted = false
 		reset()
 		line("Reading "+m.WorkBranch+"…", "$inkDim")
 		go func() {
@@ -536,6 +569,9 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 			}
 			b, berr := readBranch(m, cli)
 			err = cmp.Or(err, berr)
+			if err != nil {
+				a.finishFailed(cli, err)
+			}
 			v.s.Update(func() {
 				if v.dialog != d {
 					return
@@ -543,7 +579,7 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 				if err != nil {
 					reset()
 					line(err.Error(), "$stFail")
-					buttons.Kids(caution.Button("Close").OnClick(v.closeDialog), caution.Button("Try again").OnClick(load))
+					buttons.Kids(caution.Button("Close").OnClick(closeDialog), caution.Button("Try again").OnClick(load))
 					return
 				}
 				p, st = pr, b
@@ -553,18 +589,21 @@ func (v *View) openPRDialog(a *Agent, cli string) {
 				}
 				step = nextStep(len(st.dirty), st.ahead, state)
 				if step == stepEmpty || step == stepShow {
-					dr, drErr = nil, nil
+					a.clearFinish()
 					render()
 					return
 				}
-				if dr != nil && dr.has(draftNeeds(cli, step)) {
-					render()
+				drafted, job, dr = true, nil, nil
+				f := a.Snapshot().Finish
+				if f != nil && f.CLI == cli && (f.Draft != nil && f.Draft.has(draftNeeds(cli, step)) || f.Busy && f.Step == step) {
+					sync()
 					return
 				}
 				ask()
 			})
 		}()
 	}
+	v.prOpen = &prDialog{a: a, d: d, sync: sync}
 	v.showDialog(d)
 	load()
 }

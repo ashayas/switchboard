@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNextStep(t *testing.T) {
 	for _, c := range []struct {
@@ -46,6 +49,54 @@ func TestParseDraft(t *testing.T) {
 	} {
 		if _, err := parseDraft(bad, []string{"commit"}); err == nil {
 			t.Errorf("parseDraft(%q) passed", bad)
+		}
+	}
+}
+
+const proseReply = "Don't commit the whole working tree. It holds 166 files:\n\n- **`apps.templ`:** a `style=\"flex-wrap: nowrap;\"` edit.\n- **165 `_templ.go` files:** regenerated.\n\nStage these:\n\n- `backend/magrathea/cmd/devapp`\n\n<<<commit>>>\nRuns the local app under devapp\n\ndev.sh starts devapp on the app's port.\n<<<title>>>\nRuns the local app with Claude Code in a panel\n<<<body>>>\nNo ticket.\n\n- **The panel:** toggled with Ctrl+`. It runs `claude` in a pty.\n\n```sh\nbash dev.sh\n```\n<<<end>>>"
+
+func TestParseProse(t *testing.T) {
+	d, err := parseDraft(proseReply, []string{"commit", "title", "body"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.commit != "Runs the local app under devapp\n\ndev.sh starts devapp on the app's port." || d.title != "Runs the local app with Claude Code in a panel" ||
+		d.body != "No ticket.\n\n- **The panel:** toggled with Ctrl+`. It runs `claude` in a pty.\n\n```sh\nbash dev.sh\n```" {
+		t.Fatalf("got %+v", d)
+	}
+}
+
+func TestDraftReply(t *testing.T) {
+	cut, _, _ := strings.Cut(proseReply, "\n- **The panel")
+	es := []Entry{{Kind: EntryUser, Text: "earlier"}, {Kind: EntryUser, Text: "ask"}, {Kind: EntryAssistant, Text: cut}}
+	if _, err := draftReply(Snapshot{State: Done, Entries: append(es, Entry{Kind: EntryError, Text: "error_during_execution"})}, 1); err == nil {
+		t.Error("error entry passed")
+	}
+	if _, err := draftReply(Snapshot{State: Interrupted, Entries: es}, 1); err == nil {
+		t.Error("interrupted passed")
+	}
+	reply, err := draftReply(Snapshot{State: Done, Entries: es}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := parseDraft(reply, []string{"commit", "title", "body"}); err == nil {
+		t.Error("cut reply parsed")
+	}
+}
+
+func TestFinishTile(t *testing.T) {
+	for _, c := range []struct {
+		f     finishStatus
+		want  string
+		color string
+	}{
+		{finishStatus{CLI: "gh", Busy: true}, "Preparing the pull request", ""},
+		{finishStatus{CLI: "gh", Err: "The session stopped"}, "Pull request failed: The session stopped", "$stFail"},
+		{finishStatus{CLI: "gh", Draft: &prDraft{}}, "Pull request is ready to review", "$stReady"},
+	} {
+		text, color := statusLine(Snapshot{State: Done, Finish: &c.f})
+		if !strings.HasPrefix(text, c.want) || c.color != "" && color != c.color {
+			t.Errorf("%+v: %q %s", c.f, text, color)
 		}
 	}
 }

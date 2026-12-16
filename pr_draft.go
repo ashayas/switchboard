@@ -111,6 +111,104 @@ func (d prDraft) has(needs []string) bool {
 	return true
 }
 
+type finishStatus struct {
+	CLI   string
+	Step  finishStep
+	Busy  bool
+	Sent  bool
+	Draft *prDraft
+	Err   string
+	Rev   int
+}
+
+func (a *Agent) finishSnap() *finishStatus {
+	if a.finish == nil {
+		return nil
+	}
+	f := *a.finish
+	return &f
+}
+
+func (a *Agent) editFinish(job *finishStatus, fn func(f *finishStatus)) bool {
+	a.mu.Lock()
+	if a.finish == nil || job != nil && a.finish != job {
+		a.mu.Unlock()
+		return false
+	}
+	fn(a.finish)
+	a.finishRev++
+	a.finish.Rev = a.finishRev
+	if !a.finish.Busy && a.finish.Draft == nil && a.finish.Err == "" {
+		a.finish = nil
+	}
+	a.mu.Unlock()
+	a.changed()
+	return true
+}
+
+func (a *Agent) finishFailed(cli string, err error) {
+	a.mu.Lock()
+	if a.finish == nil {
+		a.finish = &finishStatus{CLI: cli}
+	}
+	a.mu.Unlock()
+	a.editFinish(nil, func(f *finishStatus) { f.Err = err.Error() })
+}
+
+func (a *Agent) clearFinish() {
+	a.mu.Lock()
+	had := a.finish != nil
+	if a.finishCancel != nil {
+		a.finishCancel()
+		a.finishCancel = nil
+	}
+	a.finish = nil
+	a.mu.Unlock()
+	if had {
+		a.changed()
+	}
+}
+
+func (h *Hub) prepareDraft(a *Agent, cli string, step finishStep, base string) {
+	ctx, cancel := context.WithCancel(context.Background())
+	job := &finishStatus{CLI: cli, Step: step, Busy: true}
+	a.mu.Lock()
+	if a.finishCancel != nil {
+		a.finishCancel()
+	}
+	a.finishRev++
+	job.Rev = a.finishRev
+	a.finish, a.finishCancel = job, cancel
+	branch := a.Meta.WorkBranch
+	a.mu.Unlock()
+	a.changed()
+	needs := draftNeeds(cli, step)
+	go func() {
+		defer cancel()
+		reply, err := h.askDraft(ctx, a, draftPrompt(cli, branch, base, step), func() {
+			a.editFinish(job, func(f *finishStatus) { f.Sent = true })
+		})
+		var d prDraft
+		if err == nil {
+			d, err = parseDraft(reply, needs)
+		}
+		if err == nil {
+			d = h.scripts.prDraft(a, d)
+		}
+		if errors.Is(err, context.Canceled) {
+			return
+		}
+		a.editFinish(job, func(f *finishStatus) {
+			f.Busy, f.Err = false, ""
+			if err != nil {
+				f.Err = err.Error()
+				return
+			}
+			f.Draft = &d
+		})
+	}()
+}
+
 func (h *Hub) askDraft(ctx context.Context, a *Agent, prompt string, asked func()) (string, error) {
 	tick := time.NewTicker(draftTick)
 	defer tick.Stop()
@@ -136,18 +234,27 @@ func (h *Hub) askDraft(ctx context.Context, a *Agent, prompt string, asked func(
 		case <-tick.C:
 		}
 		s := a.Snapshot()
-		if !sentFrom(s.Entries, from, prompt) || !idle(s) {
-			continue
+		if sentFrom(s.Entries, from, prompt) && idle(s) {
+			return draftReply(s, from)
 		}
-		if s.State == Failed {
-			return "", errors.New(cmp.Or(s.Err, "The session failed before it replied"))
-		}
-		var reply []string
-		for _, e := range s.Entries[from:] {
-			if e.Kind == EntryAssistant {
-				reply = append(reply, e.Text)
-			}
-		}
-		return strings.Join(reply, "\n"), nil
 	}
+}
+
+func draftReply(s Snapshot, from int) (string, error) {
+	var reply []string
+	for _, e := range s.Entries[from:] {
+		switch e.Kind {
+		case EntryAssistant:
+			reply = append(reply, e.Text)
+		case EntryError:
+			return "", errors.New("The session stopped with an error before it finished the texts: " + oneLine(e.Text))
+		}
+	}
+	switch s.State {
+	case Failed:
+		return "", errors.New(cmp.Or(s.Err, "The session failed before it replied"))
+	case Interrupted:
+		return "", errors.New("The session stopped before it finished the texts")
+	}
+	return strings.Join(reply, "\n"), nil
 }
