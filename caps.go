@@ -42,6 +42,7 @@ type policy struct {
 	MaxSessions  int      `json:"maxSessions,omitempty"`
 	GoalCapUSD   float64  `json:"goalCapUSD,omitempty"`
 	Worktree     struct {
+		Use   string   `json:"use,omitempty"`
 		Copy  []string `json:"copy,omitempty"`
 		Setup string   `json:"setup,omitempty"`
 	} `json:"worktree,omitzero"`

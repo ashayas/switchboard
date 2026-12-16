@@ -111,7 +111,7 @@ func (v *View) openNew() {
 		b.mode = "default"
 	}
 	b.hostNames, b.hostLabels = v.hub.newSessionHosts()
-	b.wt = v.hub.RepoBusy("", expandHome(b.folder))
+	b.wt, _ = v.hub.wantsWorktree("", expandHome(b.folder))
 
 	b.prompt = caution.Textarea("").Placeholder("What should it do? The first line names the session").Rows(1).EnterSends().FontSize(14)
 	b.prompt.OnInput(func(s string) { b.typed(s) })
@@ -788,13 +788,13 @@ func (b *newBar) chooseFolder(s string) {
 	switch b.on {
 	case "":
 		dir := expandHome(strings.TrimSpace(s))
-		b.wt = b.v.hub.RepoBusy("", dir)
+		b.wt, _ = b.v.hub.wantsWorktree("", dir)
 		b.loadBases(dir)
 	case cloudHost:
 		b.loadBases("")
 	default:
-		b.v.checkBusy(&b.busy, b.on, strings.TrimSpace(s), func(busy bool) {
-			b.wt = busy
+		b.v.checkBusy(&b.busy, b.on, strings.TrimSpace(s), func(wt bool) {
+			b.wt = wt
 			b.render()
 		})
 		b.loadBases(strings.TrimSpace(s))

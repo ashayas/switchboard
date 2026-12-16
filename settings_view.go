@@ -802,6 +802,12 @@ func (p *settingsPane) agents() {
 	})
 	p.syncs = append(p.syncs, func(set Settings) { syncSelected(mode, modeIndex(set)) })
 	p.row("Permissions", "What a session may do before it asks you.", mode)
+	ruleIndex := func(set Settings) int { return indexOf(worktreeRules, set.worktreeRule()) }
+	rule := caution.Select(worktreeRuleLabels, ruleIndex(p.set)).OnSelect(func(i int) {
+		update(func(s *Settings) { s.Worktrees = worktreeRules[i] })
+	})
+	p.syncs = append(p.syncs, func(set Settings) { syncSelected(rule, ruleIndex(set)) })
+	p.row("New sessions use a worktree", "Applies when a start does not choose. Choosing in New session does not change it. A "+policyFile+` in a repo overrides it there with {"worktree": {"use": "never"}}, "always" or "whenBusy".`, rule)
 	if n := len(p.set.ApprovedFolders); n > 0 {
 		p.row("Approved folders", fmt.Sprintf("The dispatcher may start sessions in %d folders you allowed without asking again.", n),
 			caution.Button("Forget").OnClick(func() { update(func(s *Settings) { s.ApprovedFolders = nil }) }))

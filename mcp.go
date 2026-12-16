@@ -41,7 +41,7 @@ The user's machine has limited CPU and memory, and sessions that compile or run 
 
 Sessions can also run on other machines: hosts the user added in Settings, such as a Linux box over ssh or a container. list_hosts shows them, whether each is connected, its load and its cap. A session runs on ` + here + ` unless you pass host to start_session; pass one only when the user names it, or when list_hosts marks it placeable and ` + here + ` is busy while that host has room and has the repo. Each host has its own load and its own cap, so overload on one host does not block starts on another, and system_load and the [switchboard] load messages name the host. Name the host in your replies about remote sessions.
 Each machine can have several accounts, each its own login for the agents. list_hosts reports, for each account and agent, how much of the five-hour and weekly usage limits is used, when each resets, and when that was read. When there is no reading, usage says unknown, with the reason when a read failed, such as an account that is not signed in; last_read_failed beside a reading means the newest read failed and the numbers are older. claude_login identifies the Claude login an account resolves to: two accounts with the same id are one login and share one limit, so count them as one. When the user names no account, start the session on the account with the most room left for that agent, prefer an account with a reading over an unknown one, skip an account whose claude_login is not signed in, and say which account you chose. If start_session says the agent is not signed in on that account, use the next one. When the user names an account, use it.
-When you start several sessions in one repository, each one after the first gets its own git worktree and branch unless you set worktree.
+Leave worktree out of start_session unless the user asks for a worktree or for the main checkout. Switchboard then follows the worktree setting in the repo's .switchboard.json, or else the user's "New sessions use a worktree" setting: when another session is in the repo (the default), always, or never. list_sessions reports the setting and the repos that override it. With never, sessions you start in one repository share its main checkout, so give them tasks that do not edit the same files.
 When the user asks what a session changed or whether its work is committed or merged, use session_changes. When the user asks to clear finished sessions off the wall, stop each one with stop_session, then follow the user's Clean up setting, which list_sessions reports: archive it with archive_session when the setting is archive, or remove it with remove_session when it is remove. When the user says to remove or delete sessions, use remove_session whatever the setting. archive_session keeps the session, its conversation and its worktree, and restore_session puts it back on the wall. remove_session refuses a session whose worktree still has uncommitted changes or commits that are neither merged nor pushed; tell the user which ones and what is left.
 A show_widget widget renders in your conversation, and the strip tells the user it is there. ` + widgetTriggers + `
 When the user asks what they did or worked on in a past period, call work_since and answer as a short standup update they can paste: a few bullets per repo of what got done, what is in progress and anything blocked.
@@ -527,7 +527,7 @@ var toolDefs = []map[string]any{
 			"model":           strProp("A model name the chosen agent accepts. Leave out for its default."),
 			"effort":          strProp("Reasoning effort. claude: low, medium, high, xhigh or max. codex: what the model supports, from none, minimal, low, medium, high, xhigh, max and ultra. gemini has no effort setting and refuses this. Leave out for the agent's default."),
 			"permission_mode": strProp("default, acceptEdits, auto or plan. Leave out for the user's default, lowered to fit the repo's .switchboard.json allowedModes. A mode that file does not allow is refused. A mode above the user's default, or a folder outside the repos of sessions on the wall or archived, waits until the user allows it in the window, and fails if the user declines. A folder the user allows is remembered, and later starts there do not ask again for it. An operator's agency counts as allowed, since the user approved it."),
-			"worktree":        map[string]any{"type": "boolean", "description": "true runs it in its own git worktree on a new branch; false runs it in the folder itself, even when another session already works in that repository. Leave out to get a worktree only when another session already works in the repository."},
+			"worktree":        map[string]any{"type": "boolean", "description": "true runs it in its own git worktree on a new branch; false runs it in the folder itself, even when another session already works in that repository. Either one wins over the settings. Leave out to follow the repo's .switchboard.json worktree.use, or else the user's New sessions use a worktree setting: when another session already works in the repository (the default), always, or never. list_sessions reports both. A handoff_from start in the source's folder has its own rule."},
 			"base":            strProp("The branch a new worktree starts from, such as origin/feature or a local branch name, or leave out for origin's default branch."),
 			"operator":        strProp("Run it as this operator, by name. The operator's agent, model, effort, account and host fill any of those you leave out, and its agency sets permission_mode when you leave that out."),
 			"handoff_from":    strProp("Hand off from this session: its id, the start of its id, or its title. The first message becomes a brief built from that session: its first prompt, every later user message with its text replies (usage limit and API errors left out, older replies shortened when long), whether it answered the last message, the files it changed, the path of its transcript file for Claude sessions, and prompt as the user's instruction. Leave folder, host and worktree out to work where the source did: in its folder when it has finished, or in a new worktree branched from its branch when it is still working. The source session is left as it is."),
@@ -734,7 +734,7 @@ func (m *mcpServer) callCtx(ctx context.Context, name string, args map[string]an
 				note += fmt.Sprintf(" %d sessions are archived; pass include_archived to list them.", n)
 			}
 		}
-		note = strings.TrimSpace(note + " Clean up setting: " + map[bool]string{true: "archive", false: "remove"}[set.cleanArchives()] + ".")
+		note = strings.TrimSpace(note + " Clean up setting: " + map[bool]string{true: "archive", false: "remove"}[set.cleanArchives()] + ". " + m.hub.worktreeNote())
 		switch {
 		case len(all) == 0:
 			return "The wall is empty. " + note, nil
@@ -885,7 +885,9 @@ func (m *mcpServer) callCtx(ctx context.Context, name string, args map[string]an
 		}
 		wt, given := args["worktree"].(bool)
 		if !given {
-			wt = m.hub.RepoBusy(on, dir)
+			if wt, err = m.hub.wantsWorktree(on, dir); err != nil {
+				return "", err
+			}
 		}
 		m.hub.slotMu.Lock()
 		full := m.hub.slotFor(on, repoRoot(on, dir))

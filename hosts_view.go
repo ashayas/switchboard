@@ -880,10 +880,10 @@ type busyCheck struct{ gen atomic.Int64 }
 func (v *View) checkBusy(c *busyCheck, on, dir string, apply func(bool)) {
 	n := c.gen.Add(1)
 	go func() {
-		busy := v.hub.RepoBusy(on, dir)
+		wt, _ := v.hub.wantsWorktree(on, dir)
 		v.s.Update(func() {
 			if c.gen.Load() == n {
-				apply(busy)
+				apply(wt)
 			}
 		})
 	}()

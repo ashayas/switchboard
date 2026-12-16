@@ -59,6 +59,7 @@ type Settings struct {
 	Cloud             CloudSettings                `json:"cloud,omitzero"`
 	Operators         []Operator                   `json:"operators,omitempty"`
 	CleanUp           string                       `json:"cleanUp,omitempty"`
+	Worktrees         string                       `json:"worktrees,omitempty"`
 	ApprovedFolders   []HostFolder                 `json:"approvedFolders,omitempty"`
 	RepoScripts       []RepoScriptOK               `json:"repoScripts,omitempty"`
 	ScriptsMuted      []string                     `json:"scriptsMuted,omitempty"`
