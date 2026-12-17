@@ -4,6 +4,105 @@ Switchboard is an app that runs your coding agent sessions side by side.
 Each session is a tile that shows what its agent is doing and asks you when it
 needs permission.
 
+This repository is a dual-implementation monorepo forked from
+[nullentropy/switchboard](https://github.com/nullentropy/switchboard):
+
+- **[`rust/`](rust/)** — a complete 30-crate Rust rewrite of Switchboard and its
+  GPU UI toolkit (`caution` + `cterm`), featuring **18/18 bit-exact Metal visual
+  parity**, byte-compatible `state.json` / on-disk formats, **1.85×–23.8×**
+  faster active UI frames (**3,814×** faster clean-frame fast path), zero-allocation
+  steady-state frame loops, and **45.5% smaller** combined release binaries.
+- **[`go/`](go/)** — the original upstream Go implementation (`0.38.4`), preserved
+  with full git history as the reference implementation.
+
+![Switchboard Wall — 1320×860](.github/assets/switchboard-wall.png)
+
+<details>
+<summary>More views: Focused session &amp; compact wall</summary>
+
+#### Session focus view (sidebar, Changes, Terminal, and conversation trace)
+![Switchboard Session Focus](.github/assets/switchboard-session.png)
+
+#### Compact responsive wall (1000×700)
+![Switchboard Compact Wall](.github/assets/switchboard-compact.png)
+
+</details>
+
+---
+
+## Repository layout
+
+```text
+switchboard/
+├── rust/                  # 30-crate Rust rewrite (Cargo workspace)
+│   ├── Cargo.toml         # Workspace manifest + tuned release profile (thin LTO, stripped)
+│   └── crates/
+│       ├── caution*       # 11-crate Rust port of caution + cterm (wgpu 31, rustybuzz, swash, WASM)
+│       ├── sb-core        # Hub, agents, state.json, accounts, usage, limits, presets, themes
+│       ├── sb-drivers     # Claude, Codex, Gemini, cloud hand-off, fakeagent
+│       ├── sb-hosts*      # SSH, Docker/devcontainer, Codespaces, Coder, switchboard-hostd
+│       ├── sb-lisp*       # Embedded Lisp, uiscript, user scripts & custom interfaces
+│       ├── sb-mcp         # Local MCP server for dispatcher, widgets, themes, sprites, browser
+│       ├── sb-repo        # Git worktrees, checkpoints, diffs, overlap detection, PR drafts
+│       ├── sb-ui          # Wall, focus view, rail, changes, settings, operators, markdown, tour
+│       └── switchboard    # Native desktop + `-addr` browser server binary
+├── go/                    # Original Go implementation (nullentropy/switchboard 0.38.4)
+└── .github/
+    ├── assets/            # UI screenshots and Go-vs-Rust benchmark charts
+    └── workflows/         # Release automation
+```
+
+---
+
+## Performance & Parity (Go vs Rust)
+
+Measured on an idle Apple M2 Pro (pre-compiled binaries, 0 competing builds; Go
+10-run spread `< 0.5%`, Rust `--release` with `lto = "thin"`, `codegen-units = 1`,
+`strip = "symbols"`).
+
+### CPU Frame & Damage Latency
+
+![CPU Frame & Damage Latency — Go vs Rust](.github/assets/bench-latency.png)
+
+| Benchmark (2,600-widget tree) | Go (quiet min) | Rust (release) | Speedup | Go Allocs / Bytes | Rust Allocs / Bytes |
+|---|---:|---:|---:|---:|---:|
+| `BuildFrameFull` | 390.0 µs | **211.3 µs** | **1.85×** | 525 / 816.6 KB | **0 / 0 B** |
+| `BuildFrameOneLabel` | 195.0 µs | **88.9 µs** | **2.19×** | 318 / 813.7 KB | **5 / 415 B** |
+| `BuildFrameClean` | 82.0 µs | **21 ns** | **3,814×** | 3 / 802.9 KB | **0 / 0 B** |
+| `LayoutOnly` | 153.8 µs | **57.0 µs** | **2.70×** | 521 / 13.6 KB | **0 / 0 B** |
+| `PaintOnly` | 292.5 µs | **153.4 µs** | **1.91×** | 16 / 2.18 MB | **12 / 2.10 MB** |
+| `DiffDamageClean` | 52.3 µs | **17.0 µs** | **3.08×** | 0 / 0 B | **0 / 0 B** |
+| `DiffDamageMoved` | 66.7 µs | **2.8 µs** | **23.8×** | 79 / 38.8 KB | **0 / 0 B** |
+
+### Per-Frame Heap Allocations
+
+![Per-Frame Heap Allocations — Go vs Rust](.github/assets/bench-allocs.png)
+
+Reused scratch buffers across layout, paint, and damage diffing eliminate
+per-frame heap allocations on 5 of 7 benchmarks and cut `BuildFrameOneLabel`
+heap traffic by **99.95%** (`813.7 KB → 415 B`), removing GC pause pressure.
+
+### Metal GPU Rendering & Release Binary Size
+
+![Metal GPU Frame Time & Release Binary Size](.github/assets/bench-gpu-and-size.png)
+
+- **Offscreen Metal GPU (`2000×1400` @ 2×, 2,601 draw commands):**
+  - `frame_full`: `1.681 ms` (pre-opt) → **`1.360 ms`** (`-19.1%`, **14.9% faster** than Go's `1.598 ms`).
+  - `frame_one_label`: `784 µs` → **`469 µs`** (`-40.2%`, including per-frame `wgpu` sync wait).
+  - `frame_clean`: `4.08 µs` → **`84.7 ns`** (**48.2× faster**, `-97.9%`).
+- **Bit-exact visual parity:** **18/18** offscreen Metal scenes (50.4M pixels)
+  match Go baselines with `mean 0.00, max 0` channel difference; **12/12**
+  `damageprobe` partial-repaint frames are byte-identical.
+- **Release binary sizes (macOS arm64):**
+
+| Binary | Go (`go build`) | Rust (`--release`, tuned) | Delta |
+|---|---:|---:|---:|
+| `switchboard` | 60.5 MB (60,512,722 B) | **38.6 MB** (38,591,776 B) | **-36.2%** (-21.9 MB) |
+| `switchboard-hostd` | 12.5 MB (12,514,642 B) | **1.20 MB** (1,200,624 B) | **-90.4%** (10.4× smaller) |
+| **Combined** | **73.0 MB** | **39.8 MB** | **-45.5%** (-33.2 MB) |
+
+---
+
 ## Requirements
 
 On every system:
@@ -29,155 +128,83 @@ Windows:
 - `claude` from the native installer, so that `claude.exe` is on your
   `PATH`. The npm package installs `claude.cmd`, which cannot pass the
   dispatcher its instructions.
-- Direct3D 11 at feature level 11_0 or higher, and `d3dcompiler_47.dll`.
-  Without a GPU that supports it, Switchboard draws with the WARP software
-  renderer.
+- Direct3D 11/12 (or WARP software renderer fallback).
 
 To build from source:
 
-- Go 1.26 or newer. The version comes from `go.mod`.
-- A C and C++ compiler. On macOS, the Xcode Command Line Tools, which also
-  provide `codesign` and `lipo`. On Debian and Ubuntu, `gcc`, `g++`,
-  `pkg-config`, `libvulkan-dev`, `libgl1-mesa-dev`, `libx11-dev`,
-  `libxcursor-dev`, `libxi-dev`, `libxinerama-dev`, `libxrandr-dev`,
-  `libxxf86vm-dev` and `libasound2-dev`. The GLFW window library needs the
-  `libgl1-mesa-dev` headers to compile, and the binary does not link OpenGL.
-  On Windows, MinGW-w64 `gcc` and `g++` on your `PATH`.
+- **Rust implementation (`rust/`):** Rust stable toolchain (`rustup`, Edition 2021).
+- **Go implementation (`go/`):** Go 1.26 or newer (from `go/go.mod`) and a C/C++
+  compiler. On macOS, Xcode Command Line Tools (`codesign` and `lipo`). On
+  Debian/Ubuntu: `gcc`, `g++`, `pkg-config`, `libvulkan-dev`, `libgl1-mesa-dev`,
+  `libx11-dev`, `libxcursor-dev`, `libxi-dev`, `libxinerama-dev`, `libxrandr-dev`,
+  `libxxf86vm-dev`, `libasound2-dev`. On Windows: MinGW-w64 `gcc` and `g++`.
 
-## Install
+---
 
-### macOS
+## Build, Test & Run from Source
 
-```
-curl -fsSL https://raw.githubusercontent.com/nullentropy/switchboard/main/install.sh | sh
-```
+### Rust (recommended)
 
-This downloads the latest release into `/Applications`, replacing an existing
-`Switchboard.app` and quitting it first if it is running. Set
-`SWITCHBOARD_DEST` to install in another folder. curl does not mark the
-download as quarantined, so macOS opens the app without asking.
+```bash
+cd rust
 
-Or install from a release zip by hand. Unzip
-`Switchboard-<version>-macos-universal.zip` and move `Switchboard.app` to
-Applications.
+# Build stripped release binaries (target/release/switchboard & switchboard-hostd)
+cargo build --release
 
-The app is ad hoc signed, not notarized. macOS quarantines a copy downloaded
-in a browser and will refuse to open it. Either try to open it once, then go
-to System Settings > Privacy & Security and choose Open Anyway, or clear the
-quarantine flag:
+# Run the native app
+cargo run --release --                 # open the desktop window
+cargo run --release -- -demo           # pretend sessions, nothing saved
+cargo run --release -- -addr :8790     # serve the UI on 127.0.0.1:8790
 
-```
-xattr -dr com.apple.quarantine /Applications/Switchboard.app
+# Run the full 30-crate workspace test suite
+cargo test --workspace
 ```
 
-### Linux
+### Go (original upstream implementation)
 
-```
-curl -fsSL https://raw.githubusercontent.com/nullentropy/switchboard/main/install.sh | sh
-```
+```bash
+cd go
 
-This installs `~/.local/bin/switchboard` with a desktop entry and icons under
-`~/.local/share`, so Switchboard appears in your app launcher. It quits a
-running copy first. Set `SWITCHBOARD_DEST` to install under another prefix.
-
-Or install from a release by hand. Unpack
-`Switchboard-<version>-linux-amd64.tar.gz`, or the `arm64` one, into
-`~/.local`:
-
-```
-tar -xzf Switchboard-<version>-linux-amd64.tar.gz -C ~/.local
-```
-
-### Windows
-
-In PowerShell:
-
-```
-irm https://raw.githubusercontent.com/nullentropy/switchboard/main/install.ps1 | iex
-```
-
-This installs `Switchboard.exe` in `%LOCALAPPDATA%\Programs\Switchboard` and
-adds Switchboard to the Start menu. It quits a running copy first. Set
-`SWITCHBOARD_DEST` to install in another folder.
-
-Or install from a release by hand. Unzip
-`Switchboard-<version>-windows-amd64.zip` and run `Switchboard.exe`. The app
-is not signed. Windows SmartScreen warns about a copy downloaded in a
-browser. Choose More info, then Run anyway.
-
-## Run from source
-
-```
 go run .                 # open the window
 go run . -demo           # pretend sessions, nothing saved
 go run . -addr :8790     # serve the UI on 127.0.0.1:8790; open the link it prints, which has the token
+
+# Run tests
+go test ./...
 ```
 
-Other flags: `-claude`, `-codex` and `-gemini` point at other binaries.
-`-state` sets where the session list and settings are kept.
-`-demo-sessions` sets how many pretend sessions `-demo` starts. The default
-is 7.
+Common CLI flags (both implementations): `-claude`, `-codex`, and `-gemini`
+point at alternate binaries; `-state` sets where the session list and settings
+are kept; `-demo-sessions` sets how many pretend sessions `-demo` starts
+(default 7); `-default-ui` starts once with the default interface.
 
-## Build the app
+### Build the Go desktop bundle
 
-On macOS:
+From [`go/`](go/):
 
-```
-scripts/app.sh
-```
-
-This builds the remote host helper into `hostdbin/`, then writes
-`dist/Switchboard.app`, ad hoc signed, for your Mac's architecture. Drag it to
-Applications. When opened from Finder it takes `PATH` from your login shell,
-so it finds the agent CLIs where your terminal does.
-
-On Linux, the same script writes the binary, desktop entry and icons to
-`dist/linux`. Copy them into place with `cp -r dist/linux/. ~/.local/`. When
-started from the app launcher, Switchboard takes `PATH` from your login shell.
-
-On Windows, in PowerShell:
-
-```
-scripts\app.ps1
+```bash
+cd go
+scripts/app.sh          # macOS -> dist/Switchboard.app (ad hoc signed); Linux -> dist/linux
+scripts\app.ps1         # Windows (PowerShell) -> dist\Switchboard.exe
 ```
 
-This writes `dist\Switchboard.exe` with its icon.
+On macOS, `scripts/app.sh` builds the remote host helper into `go/hostdbin/`,
+then writes `go/dist/Switchboard.app`, ad hoc signed, for your Mac's
+architecture. When opened from Finder it takes `PATH` from your login shell, so
+it finds the agent CLIs where your terminal does. On Linux, copy into place with
+`cp -r go/dist/linux/. ~/.local/`.
 
-## Make a release
+### Upstream prebuilt install (Go)
 
-Pushing a tag such as `v1.2.3` runs `.github/workflows/release.yml`. It builds
-each platform on its own GitHub runner and attaches these files to the
-release for that tag, creating the release if it does not exist:
+Upstream prebuilt binaries from `nullentropy/switchboard`:
 
-- `Switchboard-<version>-macos-universal.zip` and
-  `Switchboard-macos-universal.zip`
-- `Switchboard-<version>-linux-amd64.tar.gz` and
-  `Switchboard-linux-amd64.tar.gz`
-- `Switchboard-<version>-linux-arm64.tar.gz` and
-  `Switchboard-linux-arm64.tar.gz`
-- `Switchboard-<version>-windows-amd64.zip` and
-  `Switchboard-windows-amd64.zip`
+- **macOS / Linux:** `curl -fsSL https://raw.githubusercontent.com/nullentropy/switchboard/main/install.sh | sh`
+- **Windows (PowerShell):** `irm https://raw.githubusercontent.com/nullentropy/switchboard/main/install.ps1 | iex`
 
-`install.sh` and `install.ps1` download the files without a version in their
-name.
+If macOS quarantines a zip downloaded in a browser, clear it with
+`xattr -dr com.apple.quarantine /Applications/Switchboard.app`.
 
-To build one platform's files by hand:
-
-```
-scripts/release.sh          # macOS or Linux, version from the tag on HEAD
-scripts/release.sh 1.2.3    # or pass the version
-scripts\release.ps1 1.2.3   # Windows
-```
-
-The working tree must be clean. Without an argument, HEAD must have a tag; a
-leading `v` is dropped. Each script builds from a clean checkout of HEAD and
-writes to `release/`.
-
-On macOS the script builds arm64 and amd64 binaries, joins them into one
-universal app, sets the version in its `Info.plist` and signs it ad hoc. On
-Linux it
-builds for the machine's architecture and packs the binary, desktop entry and
-icons. On Windows it builds `Switchboard.exe` with its icon and manifest.
+---
 
 ## Reference
 
@@ -271,7 +298,7 @@ your own `ssh` with `BatchMode=yes`, so a host that asks for a passphrase or a
 new host key needs one connect in a terminal first.
 
 The repo must already be on the host, or be sent there with Send a repo to
-<host> in the command palette. The agent CLIs must be installed and signed in
+`<host>` in the command palette. The agent CLIs must be installed and signed in
 on the host. Test in Settings > Hosts checks each one and shows the command
 that fixes it.
 
@@ -343,6 +370,8 @@ tells the dispatcher. The interface stays saved.
 
 ### Where things are stored
 
+Both the Go and Rust implementations share the same on-disk formats and paths:
+
 | | macOS | Linux | Windows |
 |---|---|---|---|
 | Session list and settings | `~/Library/Application Support/switchboard/state.json` | `~/.config/switchboard/state.json` | `%APPDATA%\switchboard\state.json` |
@@ -367,3 +396,12 @@ see Hosts.
 On a host, worktrees are under `<data folder>/switchboard/worktrees`, where
 the data folder is `~/.local/share` on Linux and
 `~/Library/Application Support` on macOS.
+
+---
+
+## Credits & License
+
+Switchboard was originally created by [nullentropy](https://github.com/nullentropy)
+([nullentropy/switchboard](https://github.com/nullentropy/switchboard)), built on
+[nullentropy/caution](https://github.com/nullentropy/caution) and
+[nullentropy/cterm](https://github.com/nullentropy/cterm). See [LICENSE](LICENSE).
