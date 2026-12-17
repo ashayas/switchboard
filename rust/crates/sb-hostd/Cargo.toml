@@ -1,0 +1,33 @@
+[package]
+name = "sb-hostd"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Rust port of Switchboard's remote helper daemon (hostd/) and its client, wire-compatible with the Go switchboard-hostd"
+
+[lib]
+name = "sb_hostd"
+path = "src/lib.rs"
+
+[[bin]]
+name = "switchboard-hostd"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+crossbeam-channel = "0.5"
+hex = "0.4"
+libc = "0.2"
+parking_lot = "0.12"
+rand = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+thiserror = "2"
+time = { version = "0.3", features = ["formatting", "parsing", "serde", "serde-well-known"] }
+sb-hosts = { path = "../sb-hosts" }
+sb-sys = { path = "../sb-sys" }
+
+[dev-dependencies]
+tempfile = "3"

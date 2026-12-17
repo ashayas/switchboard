@@ -1,0 +1,18 @@
+go: downloading github.com/evanw/esbuild v0.28.1
+2026/12/17 00:20:56 caution dev: bundling /tmp/cparity/caution/web/terminal.ts
+scene                   soft%    hard%   blob    p50    p95    max   verdict
+controls-midnight       0.00%    0.00%      0    0.0    0.0    0.0   ok
+controls-light          0.00%    0.00%      0    0.0    0.0    0.0   ok
+table-midnight          0.00%    0.00%      0    0.0    0.0    0.0   ok
+table-light             0.00%    0.00%      0    0.0    0.0    0.0   ok
+tree-midnight           0.00%    0.00%      0    0.0    0.0    0.0   ok
+tree-light              0.00%    0.00%      0    0.0    0.0    0.0   ok
+layout-midnight         0.00%    0.00%      0    0.0    0.0    0.0   ok
+layout-light            0.00%    0.00%      0    0.0    0.0    0.0   ok
+text-midnight           0.00%    0.00%      0    0.0    0.0    0.0   ok
+text-light              0.00%    0.00%      0    0.0    0.0    0.0   ok
+richtext-midnight       0.00%    0.00%      0    0.0    0.0    0.0   ok
+fonts-midnight          0.00%    0.00%      0    0.0    0.0    0.0   ok
+metrics-square          0.00%    0.00%      0    0.0    0.0    0.0   ok
+
+artifacts in /tmp/cparity/goldens-out (browser | native | heatmap)

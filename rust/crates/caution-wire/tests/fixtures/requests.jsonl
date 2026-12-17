@@ -1,0 +1,4 @@
+{"kind":""}
+{"id":42,"kind":"open-dialog","title":"\u003cOpen\u003e \u0026 choose\u2028\u2029","text":"a\nb","name":"x","types":["png","é"],"folders":true,"multiple":true}
+{"id":-9,"kind":"future"}
+["panel","label","richtext","button","checkbox","textfield","textarea","vstack","hstack","dock","flow","scroll","grid","split","table","tree","select","progress","slider","radio","tabs","dialog","image","shader","glass","veil","termgrid"]

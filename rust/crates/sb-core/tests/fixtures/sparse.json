@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "theme": "Graphite",
+    "sounds": false,
+    "mode": "",
+    "model": "",
+    "lastCwd": ""
+  },
+  "sessions": [
+    {
+      "id": "z",
+      "title": "",
+      "cwd": "",
+      "mode": "",
+      "created": "0001-01-01T00:00:00Z",
+      "launched": false
+    }
+  ]
+}

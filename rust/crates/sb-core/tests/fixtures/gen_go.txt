@@ -1,0 +1,278 @@
+package main
+import ("encoding/json";"os";"time")
+type Settings struct {
+	Theme             string                       `json:"theme"`
+	Sounds            bool                         `json:"sounds"`
+	Mode              string                       `json:"mode"`
+	Model             string                       `json:"model"`
+	Effort            string                       `json:"effort,omitempty"`
+	Provider          string                       `json:"provider,omitempty"`
+	WindowW           int                          `json:"windowW,omitempty"`
+	WindowH           int                          `json:"windowH,omitempty"`
+	Maximized         bool                         `json:"maximized,omitempty"`
+	SidebarW          int                          `json:"sidebarW,omitempty"`
+	LastCwd           string                       `json:"lastCwd"`
+	Themes            map[string]map[string]string `json:"themes,omitempty"`
+	ThemeLooks        map[string]themeLook         `json:"themeLooks,omitempty"`
+	UpdatesOff        bool                         `json:"updatesOff,omitempty"`
+	MenuBar           bool                         `json:"menuBar,omitempty"`
+	IdleOff           bool                         `json:"idleOff,omitempty"`
+	Chrome            bool                         `json:"chrome,omitempty"`
+	NotifyOff         []string                     `json:"notifyOff,omitempty"`
+	Finish            bool                         `json:"finish,omitempty"`
+	Sprites           map[string]SpriteDef         `json:"sprites,omitempty"`
+	SpritesOff        []string                     `json:"spritesOff,omitempty"`
+	Interfaces        map[string]json.RawMessage   `json:"interfaces,omitempty"`
+	Interface         string                       `json:"interface,omitempty"`
+	SettingsTab       string                       `json:"settingsTab,omitempty"`
+	SessionCap        int                          `json:"sessionCap,omitempty"`
+	NoSessionCap      bool                         `json:"noSessionCap,omitempty"`
+	GoalCapUSD        float64                      `json:"goalCapUSD,omitempty"`
+	Hosts             []HostConfig                 `json:"hosts,omitempty"`
+	Accounts          []Account                    `json:"accounts,omitempty"`
+	DispatcherAccount string                       `json:"dispatcherAccount,omitempty"`
+	DispatcherHost    string                       `json:"dispatcherHost,omitempty"`
+	Cloud             CloudSettings                `json:"cloud,omitzero"`
+	Operators         []Operator                   `json:"operators,omitempty"`
+	CleanUp           string                       `json:"cleanUp,omitempty"`
+	Worktrees         string                       `json:"worktrees,omitempty"`
+	ApprovedFolders   []HostFolder                 `json:"approvedFolders,omitempty"`
+	RepoScripts       []RepoScriptOK               `json:"repoScripts,omitempty"`
+	ScriptsMuted      []string                     `json:"scriptsMuted,omitempty"`
+	LastVersion       string                       `json:"lastVersion,omitempty"`
+}
+type Operator struct {
+	ID          string    `json:"id"`
+	Name        string    `json:"name"`
+	Color       string    `json:"color,omitempty"`
+	Icon        string    `json:"icon,omitempty"`
+	Specialty   string    `json:"specialty,omitempty"`
+	Personality string    `json:"personality,omitempty"`
+	Biases      string    `json:"biases,omitempty"`
+	Agency      string    `json:"agency,omitempty"`
+	AutoPick    bool      `json:"autoPick,omitempty"`
+	Provider    string    `json:"provider,omitempty"`
+	Model       string    `json:"model,omitempty"`
+	Effort      string    `json:"effort,omitempty"`
+	Account     string    `json:"account,omitempty"`
+	Host        string    `json:"host,omitempty"`
+	Created     time.Time `json:"created"`
+}
+type saved struct {
+	Settings     Settings             `json:"settings"`
+	Sessions     []Meta               `json:"sessions"`
+	Dispatcher   *Meta                `json:"dispatcher,omitempty"`
+	DoneGoals    []string             `json:"doneGoals,omitempty"`
+	DoneAt       map[string]time.Time `json:"doneAt,omitempty"`
+	UIStarts     int                  `json:"uiStarts,omitempty"`
+	ScriptStarts int                  `json:"scriptStarts,omitempty"`
+	ScriptsOff   bool                 `json:"scriptsOff,omitempty"`
+	Drafts       map[string]string    `json:"drafts,omitempty"`
+	BarDraft     string               `json:"barDraft,omitempty"`
+	Cleanups     []pendingCleanup     `json:"cleanups,omitempty"`
+	Limits       map[string]Limits    `json:"limits,omitempty"`
+	Archived     []Meta               `json:"archived,omitempty"`
+}
+type HostConfig struct {
+	Name           string    `json:"name"`
+	Kind           string    `json:"kind"`
+	Target         string    `json:"target,omitempty"`
+	Context        string    `json:"context,omitempty"`
+	Container      string    `json:"container,omitempty"`
+	User           string    `json:"user,omitempty"`
+	Folder         string    `json:"folder,omitempty"`
+	Preset         string    `json:"preset,omitempty"`
+	Workspace      string    `json:"workspace,omitempty"`
+	Wake           string    `json:"wake,omitempty"`
+	Cap            int       `json:"cap,omitempty"`
+	NormalPriority bool      `json:"normalPriority,omitempty"`
+	Placeable      bool      `json:"placeable,omitempty"`
+	StopOnQuit     bool      `json:"stopOnQuit,omitempty"`
+	PlainSSH       bool      `json:"plainSSH,omitempty"`
+	IdleMinutes    int       `json:"idleMinutes,omitempty"`
+	QuietHours     int       `json:"quietHours,omitempty"`
+	Repos          []RepoMap `json:"repos,omitempty"`
+	Accounts       []Account `json:"accounts,omitempty"`
+	Recent         []string  `json:"recent,omitempty"`
+}
+type RepoMap struct {
+	Local  string `json:"local"`
+	Remote string `json:"remote"`
+}
+type Account struct {
+	Name string            `json:"name"`
+	Env  map[string]string `json:"env"`
+}
+type pendingCleanup struct {
+	Meta     Meta   `json:"meta"`
+	Worktree bool   `json:"worktree,omitempty"`
+	Proc     string `json:"proc,omitempty"`
+	Remove   bool   `json:"remove,omitempty"`
+}
+type HostFolder struct {
+	Host string `json:"host,omitempty"`
+	Dir  string `json:"dir"`
+}
+type RepoScriptOK struct {
+	Host string `json:"host,omitempty"`
+	Repo string `json:"repo"`
+	Hash string `json:"hash"`
+}
+type CloudRef struct {
+	Kind   string    `json:"kind"`
+	ID     string    `json:"id"`
+	URL    string    `json:"url,omitempty"`
+	Want   string    `json:"want,omitempty"`
+	Branch string    `json:"branch,omitempty"`
+	Status string    `json:"status,omitempty"`
+	Done   bool      `json:"done,omitempty"`
+	Sent   time.Time `json:"sent"`
+	Since  string    `json:"since,omitempty"`
+	Asked  string    `json:"asked,omitempty"`
+	Unread string    `json:"-"`
+}
+type CloudSettings struct {
+	CodexEnv   string   `json:"codexEnv,omitempty"`
+	CodexRepos []string `json:"codexRepos,omitempty"`
+	Cap        int      `json:"cap,omitempty"`
+	Approved   []string `json:"approved,omitempty"`
+}
+type Limits struct {
+	Five       float64   `json:"five,omitempty"`
+	Week       float64   `json:"week,omitempty"`
+	FiveResets time.Time `json:"fiveResets,omitzero"`
+	WeekResets time.Time `json:"weekResets,omitzero"`
+	HasFive    bool      `json:"hasFive,omitempty"`
+	HasWeek    bool      `json:"hasWeek,omitempty"`
+	Read       time.Time `json:"read,omitzero"`
+}
+type themeBackground struct {
+	Type    string  `json:"type"`
+	Color   string  `json:"color,omitempty"`
+	From    string  `json:"from,omitempty"`
+	To      string  `json:"to,omitempty"`
+	Angle   float64 `json:"angle,omitempty"`
+	Spacing float64 `json:"spacing,omitempty"`
+}
+type themeEffects struct {
+	Need      string  `json:"need,omitempty"`
+	Scanlines float64 `json:"scanlines,omitempty"`
+	Vignette  float64 `json:"vignette,omitempty"`
+}
+type themeLook struct {
+	Background *themeBackground `json:"background,omitempty"`
+	Effects    *themeEffects    `json:"effects,omitempty"`
+}
+type SpriteDef struct {
+	Frames [][]string `json:"frames"`
+	Still  int        `json:"still,omitempty"`
+}
+type Note struct {
+	ID      string   `json:"id"`
+	Path    string   `json:"path"`
+	Side    string   `json:"side"`
+	Start   int      `json:"start"`
+	Lines   []string `json:"lines"`
+	Changed []int    `json:"changed,omitempty"`
+	Text    string   `json:"text"`
+}
+type About struct {
+	Session string   `json:"session"`
+	Role    string   `json:"role"`
+	Path    string   `json:"path"`
+	New     [2]int   `json:"new,omitzero"`
+	Old     [2]int   `json:"old,omitzero"`
+	Rows    []string `json:"rows,omitempty"`
+	Pos     int      `json:"pos,omitempty"`
+}
+type Meta struct {
+	ID           string            `json:"id"`
+	Provider     string            `json:"provider,omitempty"`
+	Thread       string            `json:"thread,omitempty"`
+	Title        string            `json:"title"`
+	Cwd          string            `json:"cwd"`
+	Host         string            `json:"host,omitempty"`
+	Account      string            `json:"account,omitempty"`
+	HostProc     string            `json:"hostProc,omitempty"`
+	Cloud        *CloudRef         `json:"cloud,omitempty"`
+	Model        string            `json:"model,omitempty"`
+	Effort       string            `json:"effort,omitempty"`
+	Mode         string            `json:"mode"`
+	Parent       string            `json:"parent,omitempty"`
+	Goal         string            `json:"goal,omitempty"`
+	Repo         string            `json:"repo,omitempty"`
+	Worktree     string            `json:"worktree,omitempty"`
+	WorkBranch   string            `json:"workBranch,omitempty"`
+	Base         string            `json:"base,omitempty"`
+	SetupIgnored []string          `json:"setupIgnored,omitempty"`
+	Checkpoints  []string          `json:"checkpoints,omitempty"`
+	Created      time.Time         `json:"created"`
+	Launched     bool              `json:"launched"`
+	Last         string            `json:"last,omitempty"`
+	ResumeAt     time.Time         `json:"resumeAt,omitzero"`
+	Notes        []Note            `json:"notes,omitempty"`
+	Dismissed    []Note            `json:"dismissed,omitempty"`
+	NotesHidden  bool              `json:"notesHidden,omitempty"`
+	About        *About            `json:"about,omitempty"`
+	Cost         *float64          `json:"cost,omitempty"`
+	TurnBy       string            `json:"turnBy,omitempty"`
+	Touched      map[string]string `json:"touched,omitempty"`
+	Shell        shellLines        `json:"shell,omitempty"`
+	Tools        map[string]string `json:"tools,omitempty"`
+	Brief        string            `json:"brief,omitempty"`
+	Prompt       string            `json:"prompt,omitempty"`
+	Held         bool              `json:"held,omitempty"`
+	Origins      map[string]string `json:"origins,omitempty"`
+	Operator     string            `json:"operator,omitempty"`
+	Unreflected  bool              `json:"unreflected,omitempty"`
+	Archived     time.Time         `json:"archived,omitzero"`
+	Seen         time.Time         `json:"seen,omitzero"`
+	Finished     time.Time         `json:"finished,omitzero"`
+}
+type Lines struct {
+	Added   map[string]bool `json:"added,omitempty"`
+	Removed map[string]bool `json:"removed,omitempty"`
+}
+type shellLines map[string]*Lines
+
+func main() {
+	loc := time.FixedZone("x", -7*3600)
+	t1 := time.Date(2026, 12, 17, 10, 11, 12, 123456789, loc)
+	t2 := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	cost := 1.0
+	cost2 := 0.125
+	m := Meta{ID: "a1b2c3d4-0000-4000-8000-000000000001", Provider: "codex", Thread: "th", Title: "Fix <bugs> & stuff", Cwd: "/Users/x/repo",
+		Host: "box", Account: "work", HostProc: "hp-1", Cloud: &CloudRef{Kind: "claude", ID: "session_1", URL: "https://claude.ai/code/session_1", Sent: t1, Done: true, Unread: "dropped"},
+		Model: "gpt-5", Effort: "high", Mode: "default", Parent: "dispatcher", Goal: "ship", Repo: "/Users/x/repo", Worktree: "/w", WorkBranch: "sb/x", Base: "main",
+		SetupIgnored: []string{".env"}, Checkpoints: []string{"", "abc"}, Created: t1, Launched: true, Last: "interrupted", ResumeAt: t2,
+		Notes: []Note{{ID: "n1", Path: "a.go", Side: "new", Start: 3, Lines: []string{"x", "y"}, Changed: []int{1}, Text: "why"}},
+		Dismissed: []Note{{ID: "n2", Path: "b.go", Side: "old", Start: 1, Text: "t"}},
+		NotesHidden: true, About: &About{Session: "s", Role: "r", Path: "p", New: [2]int{1, 2}, Rows: []string{"r1"}, Pos: 2}, Cost: &cost,
+		TurnBy: "user", Touched: map[string]string{"b": "1", "a": "2"}, Shell: shellLines{"k": &Lines{Added: map[string]bool{"x": true}}, "nil": nil},
+		Tools: map[string]string{"t": "v"}, Brief: "do it", Prompt: "p q", Held: true, Origins: map[string]string{"hi": "dispatcher"},
+		Operator: "op1", Unreflected: true, Archived: t2, Seen: t1, Finished: t1}
+	plain := Meta{ID: "plain", Title: "t", Cwd: "/", Mode: "default", Created: t2, Cost: &cost2}
+	s := saved{
+		Settings: Settings{Theme: "Phosphor", Sounds: true, Mode: "plan", Model: "opus", Effort: "max", Provider: "codex", WindowW: 1200, WindowH: 800, Maximized: true, SidebarW: 300,
+			LastCwd: "/tmp", Themes: map[string]map[string]string{"Mine": {"bg": "#000"}}, ThemeLooks: map[string]themeLook{"Mine": {Background: &themeBackground{Type: "grad", From: "#000", To: "#fff", Angle: 45.5}, Effects: &themeEffects{Scanlines: 0.5}}},
+			UpdatesOff: true, MenuBar: true, IdleOff: true, Chrome: true, NotifyOff: []string{"done"}, Finish: true,
+			Sprites: map[string]SpriteDef{"cat": {Frames: [][]string{{"..", "##"}}, Still: 1}, "empty": {}}, SpritesOff: []string{"dog"},
+			Interfaces: map[string]json.RawMessage{"x": json.RawMessage(`{"a":[1,2.5,"s"]}`)}, Interface: "x", SettingsTab: "hosts", SessionCap: 4, NoSessionCap: true, GoalCapUSD: 12.5,
+			Hosts: []HostConfig{{Name: "box", Kind: "ssh", Target: "me@box", Cap: -1, NormalPriority: true, Repos: []RepoMap{{"/a", "/b"}}, Accounts: []Account{{Name: "work", Env: map[string]string{"HOME2": "/h"}}, {Name: "nilenv"}}, Recent: []string{"/r"}, IdleMinutes: 5}},
+			Accounts: []Account{{Name: "work", Env: map[string]string{}}}, DispatcherAccount: "work", DispatcherHost: "box",
+			Cloud: CloudSettings{CodexEnv: "env", Cap: 2}, Operators: []Operator{{ID: "op1", Name: "Ada", AutoPick: true, Created: t1}},
+			CleanUp: "remove", Worktrees: "~/w", ApprovedFolders: []HostFolder{{Dir: "/a"}, {Host: "box", Dir: "/b"}}, RepoScripts: []RepoScriptOK{{Repo: "/r", Hash: "h"}},
+			ScriptsMuted: []string{"m"}, LastVersion: "1.2.3"},
+		Sessions: []Meta{m, plain}, Dispatcher: &plain, DoneGoals: []string{"ship"}, DoneAt: map[string]time.Time{"ship": t1},
+		UIStarts: 3, ScriptStarts: 2, ScriptsOff: true, Drafts: map[string]string{"plain": "draft <text>"}, BarDraft: "bar",
+		Cleanups: []pendingCleanup{{Meta: plain, Worktree: true, Proc: "p", Remove: true}},
+		Limits: map[string]Limits{"claude": {Five: 0.5, Week: 1e-7, FiveResets: t1, HasFive: true, Read: t2}, "codex": {Week: 1e21}},
+		Archived: []Meta{plain},
+	}
+	b, _ := json.MarshalIndent(s, "", "  ")
+	os.WriteFile(os.Args[1]+"/full.json", b, 0o644)
+	b, _ = json.MarshalIndent(saved{}, "", "  ")
+	os.WriteFile(os.Args[1]+"/empty.json", b, 0o644)
+	b, _ = json.MarshalIndent(saved{Settings: Settings{Theme: "Graphite"}, Sessions: []Meta{{ID: "z"}}}, "", "  ")
+	os.WriteFile(os.Args[1]+"/sparse.json", b, 0o644)
+}

@@ -1,0 +1,37 @@
+[package]
+name = "sb-ui"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+caution = { path = "../caution" }
+caution-term = { path = "../caution-term" }
+chrono = "0.4"
+crossbeam-channel = "0.5"
+gif = "0.13"
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+log = "0.4"
+parking_lot = "0.12"
+png = "0.18"
+regex = "1"
+sb-browser = { path = "../sb-browser" }
+sb-core = { path = "../sb-core" }
+sb-opmem = { path = "../sb-opmem" }
+sb-platform = { path = "../sb-platform" }
+sb-repo = { path = "../sb-repo" }
+sb-scripts = { path = "../sb-scripts" }
+sb-sys = { path = "../sb-sys" }
+sb-uiscript = { path = "../sb-uiscript" }
+sb-update = { path = "../sb-update" }
+sb-widget = { path = "../sb-widget" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+url = "2"
+
+[dev-dependencies]
+tempfile = "3"

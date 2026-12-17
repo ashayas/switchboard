@@ -1,0 +1,18 @@
+[package]
+name = "caution-text"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Font registry, shaping, wrapping, glyph atlas (port of caution/terminal/text)."
+include = ["src/**", "fonts/**", "Cargo.toml", "README.md"]
+
+[dependencies]
+caution-gfx = { path = "../caution-gfx" }
+rustybuzz = "0.20"
+unicode-bidi = "0.3"
+unicode-script = "0.5"
+hashbrown = "0.15"
+
+[dev-dependencies]
+serde_json = "1"
+sha2 = "0.10"

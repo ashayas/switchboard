@@ -1,0 +1,15 @@
+[package]
+name = "sb-repo"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "1"
+chrono = "0.4"
+sb-hosts = { path = "../sb-hosts" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

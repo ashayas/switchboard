@@ -1,0 +1,16 @@
+[package]
+name = "caution-web-terminal"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Kept independent until the shared client/gpu APIs support wasm.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "=0.2.106"
+js-sys = "=0.3.83"

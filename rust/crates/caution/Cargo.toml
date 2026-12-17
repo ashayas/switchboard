@@ -1,0 +1,38 @@
+[package]
+name = "caution"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Server-side widget SDK (port of caution root package + caution/native)."
+
+[dependencies]
+caution-wire = { path = "../caution-wire" }
+caution-gfx = { path = "../caution-gfx" }
+caution-text = { path = "../caution-text" }
+caution-web = { path = "../caution-web" }
+caution-client = { path = "../caution-client", optional = true }
+caution-proto = { path = "../caution-proto", optional = true }
+caution-ui = { path = "../caution-ui", optional = true }
+caution-gpu = { path = "../caution-gpu", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+sha2 = "0.10"
+getrandom = "0.3"
+log = "0.4"
+tungstenite = "0.30"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls-pemfile = "2"
+
+[features]
+default = ["native", "client"]
+# native::run is always present; "client" wires it to caution-client::run_conn.
+native = []
+client = ["dep:caution-client"]
+testing = ["dep:caution-proto", "dep:caution-ui", "dep:caution-gpu"]
+
+[dev-dependencies]
+tungstenite = "0.30"
+image = { version = "0.25", default-features = false, features = ["png"] }
+rcgen = "0.14"
+tempfile = "3"

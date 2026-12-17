@@ -1,0 +1,20 @@
+[package]
+name = "sb-hosts-hub"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Hub-level host management for Switchboard (port of hosts.go, hostqueue.go, hostpath.go, transfer.go)"
+
+[dependencies]
+anyhow = "1"
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+serde_json = "1"
+thiserror = "2"
+url = "2"
+sb-core = { path = "../sb-core" }
+sb-hosts = { path = "../sb-hosts" }
+sb-repo = { path = "../sb-repo" }
+
+[dev-dependencies]
+tempfile = "3"

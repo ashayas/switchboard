@@ -1,0 +1,12 @@
+[package]
+name = "sb-platform"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+anyhow = "1"
+libc = "0.2"
+sb-sys = { path = "../sb-sys" }
+parking_lot = "0.12"
+[dev-dependencies]
+tempfile = "3"

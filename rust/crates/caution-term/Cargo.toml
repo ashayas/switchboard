@@ -1,0 +1,21 @@
+[package]
+name = "caution-term"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Terminal emulator widget (port of nullentropy/cterm)."
+
+[dependencies]
+caution = { path = "../caution", optional = true, default-features = false }
+portable-pty = "0.9"
+vt100 = "0.18.1"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[features]
+default = ["sdk"]
+sdk = ["dep:caution"]

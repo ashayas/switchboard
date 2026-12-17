@@ -1,0 +1,7 @@
+{
+  "name": "caution-web-build",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {"build": "./build.sh"},
+  "devDependencies": {"esbuild": "0.25.12"}
+}

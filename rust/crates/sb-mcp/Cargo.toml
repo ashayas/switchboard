@@ -1,0 +1,27 @@
+[package]
+name = "sb-mcp"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "1"
+chrono = "0.4"
+sb-core = { path = "../sb-core" }
+sb-browser = { path = "../sb-browser" }
+sb-hosts = { path = "../sb-hosts" }
+sb-opmem = { path = "../sb-opmem" }
+sb-platform = { path = "../sb-platform" }
+sb-repo = { path = "../sb-repo" }
+sb-uiscript = { path = "../sb-uiscript" }
+sb-widget = { path = "../sb-widget" }
+getrandom = "0.2"
+hex = "0.4"
+httparse = "1"
+parking_lot = "0.12"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+tempfile = "3"
+
+[dev-dependencies]

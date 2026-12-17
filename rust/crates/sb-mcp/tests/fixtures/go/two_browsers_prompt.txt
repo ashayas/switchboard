@@ -1,0 +1,1 @@
+You have two browsers. The browser_* tools from Switchboard drive a separate browser with no sign-ins, which the user watches in Switchboard. Use it for web pages by default. The Claude in Chrome tools act in the user's own Chrome with their sign-ins and open tabs. Use them only when the task needs the user's own browser, such as a page that needs their login.

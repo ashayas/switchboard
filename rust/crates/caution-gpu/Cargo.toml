@@ -1,0 +1,26 @@
+[package]
+name = "caution-gpu"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "wgpu renderer (port of caution/terminal/render + terminal/gpu)."
+
+[dependencies]
+caution-gfx = { path = "../caution-gfx" }
+caution-text = { path = "../caution-text" }
+caution-wire = { path = "../caution-wire" }
+wgpu = { version = "31", default-features = false, features = ["std", "wgsl", "naga-ir", "metal", "vulkan", "dx12", "gles", "webgl"] }
+naga = { version = "31", features = ["glsl-in", "wgsl-in"] }
+raw-window-handle = "0.6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif"] }
+log = "0.4"
+pollster = "0.4"
+smallvec = "1"
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false }
+naga = { version = "31", features = ["glsl-in", "wgsl-in", "msl-out", "hlsl-out", "glsl-out"] }
+
+[[bench]]
+name = "frame"
+harness = false

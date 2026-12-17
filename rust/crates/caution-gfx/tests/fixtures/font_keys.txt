@@ -1,0 +1,7 @@
+700im:0|Inter
+700im:0|Inter
+700im:14|Inter
+700im:0.0001|Inter
+700im:1e-05|Inter
+700im:1e+06|Inter
+700im:1.2345678e+08|Inter

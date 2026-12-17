@@ -1,0 +1,82 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/nullentropy/caution/terminal/ui
+cpu: Apple M2 Pro
+BenchmarkBuildFrameFull-10        	    2810	    458928 ns/op	  816590 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2566	    452251 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2385	    453376 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2512	    579656 ns/op	  816585 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2487	    494545 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2614	    450878 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2811	    455255 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2857	    442187 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2787	    483176 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameFull-10        	    2503	    463069 ns/op	  816584 B/op	     525 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5359	    256721 ns/op	  813730 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5232	    245944 ns/op	  813730 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5155	    232237 ns/op	  813734 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5137	    216766 ns/op	  813734 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5262	    214357 ns/op	  813732 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5167	    257838 ns/op	  813732 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5550	    344728 ns/op	  813725 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5436	    275024 ns/op	  813726 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5464	    234489 ns/op	  813728 B/op	     318 allocs/op
+BenchmarkBuildFrameOneLabel-10    	    5330	    225797 ns/op	  813732 B/op	     318 allocs/op
+BenchmarkBuildFrameClean-10       	   12121	    105540 ns/op	  802928 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	   10000	    101211 ns/op	  802928 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	   10000	    283757 ns/op	  802929 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	    3321	    372888 ns/op	  802929 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	    3810	    416351 ns/op	  802929 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	    5092	    310874 ns/op	  802929 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	    3375	    344717 ns/op	  802930 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	    5413	    260138 ns/op	  802929 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	    5355	    296887 ns/op	  802930 B/op	       3 allocs/op
+BenchmarkBuildFrameClean-10       	   11503	    104666 ns/op	  802928 B/op	       3 allocs/op
+BenchmarkLayoutOnly-10            	    7032	    166985 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    7434	    172977 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    7108	    164962 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    7368	    188172 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    6418	    176003 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    7467	    178517 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    7396	    167186 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    6973	    244678 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    3385	    427706 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkLayoutOnly-10            	    5112	    329714 ns/op	   13632 B/op	     521 allocs/op
+BenchmarkPaintOnly-10             	    1795	    871818 ns/op	 2184159 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    1052	   1061070 ns/op	 2184156 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    1614	   1396199 ns/op	 2184160 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    1303	    847207 ns/op	 2184157 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    1576	    905135 ns/op	 2184158 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    1215	    869490 ns/op	 2184156 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    1765	    646790 ns/op	 2184155 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    2811	    439502 ns/op	 2184153 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    3504	    402785 ns/op	 2184154 B/op	      16 allocs/op
+BenchmarkPaintOnly-10             	    3963	    423004 ns/op	 2184155 B/op	      16 allocs/op
+PASS
+ok  	github.com/nullentropy/caution/terminal/ui	82.092s
+goos: darwin
+goarch: arm64
+pkg: github.com/nullentropy/caution/terminal/gfx
+cpu: Apple M2 Pro
+BenchmarkDiffDamageClean-10    	   18070	     60137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   19730	     56434 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   21280	     55240 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   21717	     56119 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   14018	     84506 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   10000	    137423 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   10000	    205495 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   10000	    116928 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   10000	    104154 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageClean-10    	   16070	     73016 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDiffDamageMoved-10    	   12253	     84699 ns/op	   38753 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   13130	    101489 ns/op	   38752 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   10000	    110672 ns/op	   38752 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   13081	     78987 ns/op	   38752 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	    9409	    112483 ns/op	   38752 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   16112	     72432 ns/op	   38752 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   10000	    101005 ns/op	   38752 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   15489	    122553 ns/op	   38753 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   13422	     90904 ns/op	   38752 B/op	      79 allocs/op
+BenchmarkDiffDamageMoved-10    	   13344	     86039 ns/op	   38752 B/op	      79 allocs/op
+PASS
+ok  	github.com/nullentropy/caution/terminal/gfx	36.582s

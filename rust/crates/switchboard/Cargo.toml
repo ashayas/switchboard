@@ -1,0 +1,50 @@
+[package]
+name = "switchboard"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "switchboard"
+path = "src/lib.rs"
+
+[[bin]]
+name = "switchboard"
+path = "src/main.rs"
+
+[dependencies]
+sb-core = { path = "../sb-core" }
+sb-browser = { path = "../sb-browser" }
+sb-drivers = { path = "../sb-drivers" }
+sb-hosts = { path = "../sb-hosts" }
+sb-hosts-hub = { path = "../sb-hosts-hub" }
+sb-mcp = { path = "../sb-mcp" }
+sb-platform = { path = "../sb-platform" }
+sb-repo = { path = "../sb-repo" }
+sb-scripts = { path = "../sb-scripts" }
+sb-ui = { path = "../sb-ui" }
+sb-update = { path = "../sb-update" }
+caution = { path = "../caution" }
+caution-web = { path = "../caution-web" }
+anyhow = "1"
+base64 = "0.22"
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+libc = "0.2"
+parking_lot = "0.12"
+rcgen = "0.14"
+regex = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls-pemfile = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+time = "0.3"
+url = "2"
+x509-parser = "0.18"
+chrono = "0.4"
+rand = "0.8"
+
+[dev-dependencies]
+tempfile = "3"

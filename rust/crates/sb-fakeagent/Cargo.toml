@@ -1,0 +1,13 @@
+[package]
+name = "sb-fakeagent"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Stand-in for the claude and codex CLIs in tests (port of testdata/fakeagent)."
+
+[[bin]]
+name = "sb-fakeagent"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"

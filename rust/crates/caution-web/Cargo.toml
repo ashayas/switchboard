@@ -1,0 +1,9 @@
+[package]
+name = "caution-web"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Browser terminal and embedded assets for caution"
+
+[dependencies]
+flate2 = "1"

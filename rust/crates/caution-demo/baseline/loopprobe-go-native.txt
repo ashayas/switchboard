@@ -1,0 +1,3 @@
+native: plain=255 overlay=253 frames={Full:3 Damage:29 Partial:70}
+native: ok - fades complete under an animated composite
+exit 0

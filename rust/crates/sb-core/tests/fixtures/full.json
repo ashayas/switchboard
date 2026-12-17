@@ -1,0 +1,321 @@
+{
+  "settings": {
+    "theme": "Phosphor",
+    "sounds": true,
+    "mode": "plan",
+    "model": "opus",
+    "effort": "max",
+    "provider": "codex",
+    "windowW": 1200,
+    "windowH": 800,
+    "maximized": true,
+    "sidebarW": 300,
+    "lastCwd": "/tmp",
+    "themes": {
+      "Mine": {
+        "bg": "#000"
+      }
+    },
+    "themeLooks": {
+      "Mine": {
+        "background": {
+          "type": "grad",
+          "from": "#000",
+          "to": "#fff",
+          "angle": 45.5
+        },
+        "effects": {
+          "scanlines": 0.5
+        }
+      }
+    },
+    "updatesOff": true,
+    "menuBar": true,
+    "idleOff": true,
+    "chrome": true,
+    "notifyOff": [
+      "done"
+    ],
+    "finish": true,
+    "sprites": {
+      "cat": {
+        "frames": [
+          [
+            "..",
+            "##"
+          ]
+        ],
+        "still": 1
+      },
+      "empty": {
+        "frames": null
+      }
+    },
+    "spritesOff": [
+      "dog"
+    ],
+    "interfaces": {
+      "x": {
+        "a": [
+          1,
+          2.5,
+          "s"
+        ]
+      }
+    },
+    "interface": "x",
+    "settingsTab": "hosts",
+    "sessionCap": 4,
+    "noSessionCap": true,
+    "goalCapUSD": 12.5,
+    "hosts": [
+      {
+        "name": "box",
+        "kind": "ssh",
+        "target": "me@box",
+        "cap": -1,
+        "normalPriority": true,
+        "idleMinutes": 5,
+        "repos": [
+          {
+            "local": "/a",
+            "remote": "/b"
+          }
+        ],
+        "accounts": [
+          {
+            "name": "work",
+            "env": {
+              "HOME2": "/h"
+            }
+          },
+          {
+            "name": "nilenv",
+            "env": null
+          }
+        ],
+        "recent": [
+          "/r"
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "name": "work",
+        "env": {}
+      }
+    ],
+    "dispatcherAccount": "work",
+    "dispatcherHost": "box",
+    "cloud": {
+      "codexEnv": "env",
+      "cap": 2
+    },
+    "operators": [
+      {
+        "id": "op1",
+        "name": "Ada",
+        "autoPick": true,
+        "created": "2026-12-17T10:11:12.123456789-07:00"
+      }
+    ],
+    "cleanUp": "remove",
+    "worktrees": "~/w",
+    "approvedFolders": [
+      {
+        "dir": "/a"
+      },
+      {
+        "host": "box",
+        "dir": "/b"
+      }
+    ],
+    "repoScripts": [
+      {
+        "repo": "/r",
+        "hash": "h"
+      }
+    ],
+    "scriptsMuted": [
+      "m"
+    ],
+    "lastVersion": "1.2.3"
+  },
+  "sessions": [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "provider": "codex",
+      "thread": "th",
+      "title": "Fix \u003cbugs\u003e \u0026 stuff",
+      "cwd": "/Users/x/repo",
+      "host": "box",
+      "account": "work",
+      "hostProc": "hp-1",
+      "cloud": {
+        "kind": "claude",
+        "id": "session_1",
+        "url": "https://claude.ai/code/session_1",
+        "done": true,
+        "sent": "2026-12-17T10:11:12.123456789-07:00"
+      },
+      "model": "gpt-5",
+      "effort": "high",
+      "mode": "default",
+      "parent": "dispatcher",
+      "goal": "ship",
+      "repo": "/Users/x/repo",
+      "worktree": "/w",
+      "workBranch": "sb/x",
+      "base": "main",
+      "setupIgnored": [
+        ".env"
+      ],
+      "checkpoints": [
+        "",
+        "abc"
+      ],
+      "created": "2026-12-17T10:11:12.123456789-07:00",
+      "launched": true,
+      "last": "interrupted",
+      "resumeAt": "2026-01-02T03:04:05Z",
+      "notes": [
+        {
+          "id": "n1",
+          "path": "a.go",
+          "side": "new",
+          "start": 3,
+          "lines": [
+            "x",
+            "y"
+          ],
+          "changed": [
+            1
+          ],
+          "text": "why"
+        }
+      ],
+      "dismissed": [
+        {
+          "id": "n2",
+          "path": "b.go",
+          "side": "old",
+          "start": 1,
+          "lines": null,
+          "text": "t"
+        }
+      ],
+      "notesHidden": true,
+      "about": {
+        "session": "s",
+        "role": "r",
+        "path": "p",
+        "new": [
+          1,
+          2
+        ],
+        "rows": [
+          "r1"
+        ],
+        "pos": 2
+      },
+      "cost": 1,
+      "turnBy": "user",
+      "touched": {
+        "a": "2",
+        "b": "1"
+      },
+      "shell": {
+        "k": {
+          "added": {
+            "x": true
+          }
+        },
+        "nil": null
+      },
+      "tools": {
+        "t": "v"
+      },
+      "brief": "do it",
+      "prompt": "p\u2028q",
+      "held": true,
+      "origins": {
+        "hi": "dispatcher"
+      },
+      "operator": "op1",
+      "unreflected": true,
+      "archived": "2026-01-02T03:04:05Z",
+      "seen": "2026-12-17T10:11:12.123456789-07:00",
+      "finished": "2026-12-17T10:11:12.123456789-07:00"
+    },
+    {
+      "id": "plain",
+      "title": "t",
+      "cwd": "/",
+      "mode": "default",
+      "created": "2026-01-02T03:04:05Z",
+      "launched": false,
+      "cost": 0.125
+    }
+  ],
+  "dispatcher": {
+    "id": "plain",
+    "title": "t",
+    "cwd": "/",
+    "mode": "default",
+    "created": "2026-01-02T03:04:05Z",
+    "launched": false,
+    "cost": 0.125
+  },
+  "doneGoals": [
+    "ship"
+  ],
+  "doneAt": {
+    "ship": "2026-12-17T10:11:12.123456789-07:00"
+  },
+  "uiStarts": 3,
+  "scriptStarts": 2,
+  "scriptsOff": true,
+  "drafts": {
+    "plain": "draft \u003ctext\u003e"
+  },
+  "barDraft": "bar",
+  "cleanups": [
+    {
+      "meta": {
+        "id": "plain",
+        "title": "t",
+        "cwd": "/",
+        "mode": "default",
+        "created": "2026-01-02T03:04:05Z",
+        "launched": false,
+        "cost": 0.125
+      },
+      "worktree": true,
+      "proc": "p",
+      "remove": true
+    }
+  ],
+  "limits": {
+    "claude": {
+      "five": 0.5,
+      "week": 1e-7,
+      "fiveResets": "2026-12-17T10:11:12.123456789-07:00",
+      "hasFive": true,
+      "read": "2026-01-02T03:04:05Z"
+    },
+    "codex": {
+      "week": 1e+21
+    }
+  },
+  "archived": [
+    {
+      "id": "plain",
+      "title": "t",
+      "cwd": "/",
+      "mode": "default",
+      "created": "2026-01-02T03:04:05Z",
+      "launched": false,
+      "cost": 0.125
+    }
+  ]
+}

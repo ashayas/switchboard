@@ -1,0 +1,11 @@
+{"level":"info","time":1797492306,"message":"caution: session 1 connected (127.0.0.1:56249)"}
+phase         steps  present   want
+idle              0        0   0..2 ok
+patch            38        0   15..40 FAIL
+animate           0        0   30..75 FAIL
+hidden           40        0   0..3 ok
+shown           138       59   30..75 ok
+offscreen       101        0   0..3 ok
+caret           198        4   1..5 FAIL
+loopprobe: 3 phase(s) outside their expected presentation counts
+exit 1

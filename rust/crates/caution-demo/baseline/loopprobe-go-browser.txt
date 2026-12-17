@@ -1,0 +1,6 @@
+{"level":"info","time":1797492300,"message":"caution: session 1 connected (127.0.0.1:56231)"}
+browser: before insert {Frames:24 Damaged:0 Partials:21 Mounted:true}, after {Frames:287 Damaged:11 Partials:271 Mounted:true}
+browser: plain=255 overlay=216
+browser: ok - fades complete under an animated composite
+{"level":"info","time":1797492305,"message":"caution: session 1 disconnected - resumable for 1m0s"}
+exit 0

@@ -1,0 +1,54 @@
+after resize storm: pooledLayers=0 userPrograms=2
+2026/12/17 00:24:57 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:57 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:58 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:59 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:59 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+2026/12/17 00:24:59 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+after shader mint:  pooledLayers=0 userPrograms=48
+2026/12/17 00:24:59 caution: custom shader failed to compile: ERROR: 0:8: 'syntax' : undeclared identifier 
+ERROR: 0:8: '' : compilation terminated 
+ERROR: 2 compilation errors.  No code generated.
+after layer burst:  pooledMB=62.6
+after idle frames:  pooledMB=0.0
+leaks: ok - layer pool and program cache stay bounded
+exit 0

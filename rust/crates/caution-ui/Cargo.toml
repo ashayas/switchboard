@@ -1,0 +1,30 @@
+[package]
+name = "caution-ui"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Client-side widget toolkit: layout, widgets, interaction (port of caution/terminal/ui)."
+
+[dependencies]
+caution-gfx = { path = "../caution-gfx" }
+caution-text = { path = "../caution-text" }
+caution-wire = { path = "../caution-wire" }
+smallvec = "1"
+unicode-segmentation = "1"
+unicode-width = "0.2"
+
+[features]
+# exposes `caution_ui::testutil` to other crates' tests
+testing = []
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "frame"
+harness = false
+required-features = ["testing"]
+
+[[test]]
+name = "allocs"
+required-features = ["testing"]

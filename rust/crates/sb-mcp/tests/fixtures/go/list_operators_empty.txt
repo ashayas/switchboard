@@ -1,0 +1,1 @@
+There are no operators. The user can add them in Settings > Operators, or ask you to.

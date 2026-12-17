@@ -1,0 +1,182 @@
+{
+  "current": "Graphite",
+  "themes": [
+    "Graphite",
+    "Paper",
+    "Phosphor",
+    "Amber",
+    "Gruvbox"
+  ],
+  "tokens": [
+    {
+      "color": "#5b8cff",
+      "paints": "primary buttons and links",
+      "token": "accent"
+    },
+    {
+      "color": "#111317",
+      "paints": "window background",
+      "token": "bg"
+    },
+    {
+      "color": "#0e1013",
+      "paints": "code blocks",
+      "token": "codeBg"
+    },
+    {
+      "color": "#232730",
+      "paints": "buttons and selected rows",
+      "token": "control"
+    },
+    {
+      "color": "#363c48",
+      "paints": "button borders",
+      "token": "controlEdge"
+    },
+    {
+      "color": "#3ecf8e",
+      "paints": "added lines in diffs",
+      "token": "diffAdd"
+    },
+    {
+      "color": "#15291f",
+      "paints": "added line fill in diffs",
+      "token": "diffAddBg"
+    },
+    {
+      "color": "#f0525c",
+      "paints": "removed lines in diffs",
+      "token": "diffDel"
+    },
+    {
+      "color": "#2e171b",
+      "paints": "removed line fill in diffs",
+      "token": "diffDelBg"
+    },
+    {
+      "color": "#2b3039",
+      "paints": "strong borders",
+      "token": "edge"
+    },
+    {
+      "color": "#242830",
+      "paints": "dividers",
+      "token": "edgeSoft"
+    },
+    {
+      "color": "#ffffff0a",
+      "paints": "hover tint, usually translucent",
+      "token": "hover"
+    },
+    {
+      "color": "#e6e8ec",
+      "paints": "main text",
+      "token": "ink"
+    },
+    {
+      "color": "#a0a6b1",
+      "paints": "secondary text",
+      "token": "inkDim"
+    },
+    {
+      "color": "#6c7380",
+      "paints": "hints and labels",
+      "token": "inkFaint"
+    },
+    {
+      "color": "#2a2114",
+      "paints": "needs-you card fill",
+      "token": "needBg"
+    },
+    {
+      "color": "#1a1d23",
+      "paints": "tiles and bars",
+      "token": "panel"
+    },
+    {
+      "color": "#16191e",
+      "paints": "side list and status bar",
+      "token": "panelAlt"
+    },
+    {
+      "color": "#0e1013",
+      "paints": "inset fields",
+      "token": "panelInset"
+    },
+    {
+      "color": "#8b6cff",
+      "paints": "activity strip: editing",
+      "token": "phEdit"
+    },
+    {
+      "color": "#22262e",
+      "paints": "activity strip: nothing",
+      "token": "phNone"
+    },
+    {
+      "color": "#3fa7c9",
+      "paints": "activity strip: reading",
+      "token": "phRead"
+    },
+    {
+      "color": "#5b8cff",
+      "paints": "activity strip: running commands",
+      "token": "phRun"
+    },
+    {
+      "color": "#3ecf8e",
+      "paints": "activity strip: testing",
+      "token": "phTest"
+    },
+    {
+      "color": "#4a5160",
+      "paints": "activity strip: thinking",
+      "token": "phThink"
+    },
+    {
+      "color": "#a78bfa",
+      "paints": "waiting on background work",
+      "token": "stBg"
+    },
+    {
+      "color": "#f0525c",
+      "paints": "failed state",
+      "token": "stFail"
+    },
+    {
+      "color": "#5d6470",
+      "paints": "idle state",
+      "token": "stIdle"
+    },
+    {
+      "color": "#f5a524",
+      "paints": "needs-you state",
+      "token": "stNeed"
+    },
+    {
+      "color": "#3ecf8e",
+      "paints": "done state",
+      "token": "stReady"
+    },
+    {
+      "color": "#5b8cff",
+      "paints": "working state",
+      "token": "stWork"
+    },
+    {
+      "color": "#16191e",
+      "paints": "header bar",
+      "token": "titlebar"
+    },
+    {
+      "color": "#1f2633",
+      "paints": "your messages and the open session's row",
+      "token": "userBg"
+    },
+    {
+      "color": "#1f2532",
+      "paints": "working tile fill",
+      "token": "workBg"
+    }
+  ]
+}

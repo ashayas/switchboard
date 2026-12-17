@@ -1,0 +1,114 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+
+	"github.com/nullentropy/caution/terminal/gfx"
+	"github.com/nullentropy/caution/terminal/text"
+)
+
+type G struct {
+	Gid     int     `json:"gid"`
+	X       float32 `json:"x"`
+	Cluster int     `json:"cluster"`
+	Face    string  `json:"face"`
+}
+type Case struct {
+	Text    string  `json:"text"`
+	Size    float32 `json:"size"`
+	Weight  int     `json:"weight"`
+	Italic  bool    `json:"italic"`
+	Mono    bool    `json:"mono"`
+	Dpr     float32 `json:"dpr"`
+	Width   float32 `json:"width"`
+	Ascent  float32 `json:"ascent"`
+	Descent float32 `json:"descent"`
+	Glyphs  []G     `json:"glyphs"`
+}
+type Ras struct {
+	Text  string  `json:"text"`
+	Size  float32 `json:"size"`
+	Dpr   float32 `json:"dpr"`
+	Phase int     `json:"phase"`
+	Gid   int     `json:"gid"`
+	W     int     `json:"w"`
+	H     int     `json:"h"`
+	BX    int     `json:"bx"`
+	BY    int     `json:"by"`
+	Hash  string  `json:"hash"`
+}
+
+func main() {
+	reg := text.NewRegistry()
+	dir := "../../../go/assets/fonts/"
+	if v := os.Getenv("SWITCHBOARD_GO_DIR"); v != "" {
+		dir = v + "/assets/fonts/"
+	}
+	for fam, file := range map[string]string{"Inter": "Inter.ttf", "JetBrains Mono": "JetBrainsMono.ttf", "Lucide": "Lucide.ttf"} {
+		b, err := os.ReadFile(dir + file)
+		if err != nil {
+			panic(err)
+		}
+		ff, err := text.ParseFont(b)
+		if err != nil {
+			panic(err)
+		}
+		reg.Add(fam, ff)
+	}
+	reg.SetDefaults("Inter", "JetBrains Mono", nil)
+	s := text.NewShaper(reg)
+	a := text.NewAtlas(reg)
+	texts := []string{"Hamburgefonstiv 0123", "Hello, world", "AVAWAY To. Ty", "שלום", "abc אבג def", "abc αβγ абв", "a\tb\t\tc", "ok ✅🚀", "1️⃣", "fi fl ffi", "", "Switchboard — agents: 12 running (3 idle)", "مرحبا", "x̂ é", "{[(«»)]}", "\ue000\ue001"}
+	type st struct {
+		w            int
+		italic, mono bool
+	}
+	styles := []st{{400, false, false}, {600, false, false}, {500, true, false}, {400, false, true}, {700, false, true}}
+	var cases []Case
+	faces := map[any]string{}
+	faceName := func(f any) string {
+		if n, ok := faces[f]; ok {
+			return n
+		}
+		n := fmt.Sprint("f", len(faces))
+		faces[f] = n
+		return n
+	}
+	var rs []Ras
+	for _, sty := range styles {
+		for _, size := range []float32{11, 13, 14.5, 22} {
+			for _, dpr := range []float32{1, 2} {
+				for _, t := range texts {
+					f := gfx.NewFont(size, gfx.FontOpts{Weight: sty.w, Italic: sty.italic, Mono: sty.mono})
+					run := s.Shape(f, dpr, t)
+					c := Case{Text: t, Size: size, Weight: sty.w, Italic: sty.italic, Mono: sty.mono, Dpr: dpr, Width: run.Width, Ascent: run.Ascent, Descent: run.Descent}
+					for _, g := range run.Glyphs {
+						c.Glyphs = append(c.Glyphs, G{int(g.GID), g.X, g.Cluster, faceName(g.Face)})
+					}
+					cases = append(cases, c)
+					if sty.w == 400 && !sty.mono && !sty.italic && t != "" {
+						for ph := 0; ph < text.Phases; ph++ {
+							for _, g := range run.Glyphs {
+								gl := a.Get(g.Face, size, dpr, g.GID, ph)
+								if gl == nil {
+									continue
+								}
+								h := sha256.New()
+								for y := gl.Y0; y < gl.Y1; y++ {
+									for x := gl.X0; x < gl.X1; x++ {
+										h.Write([]byte{a.Pix[(y*text.AtlasSize+x)*4]})
+									}
+								}
+								rs = append(rs, Ras{t, size, dpr, ph, int(g.GID), gl.W, gl.H, gl.BX, gl.BY, fmt.Sprintf("%x", h.Sum(nil))[:16]})
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	json.NewEncoder(os.Stdout).Encode(map[string]any{"shape": cases, "raster": rs})
+}

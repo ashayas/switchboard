@@ -1,0 +1,91 @@
+{
+  "frameMs": 125,
+  "height": 10,
+  "maxFrames": 80,
+  "palette": [
+    {
+      "char": "#",
+      "paints": "main text",
+      "token": "ink"
+    },
+    {
+      "char": "+",
+      "paints": "secondary text",
+      "token": "inkDim"
+    },
+    {
+      "char": ".",
+      "paints": "hints and labels",
+      "token": "inkFaint"
+    },
+    {
+      "char": "a",
+      "paints": "primary buttons and links",
+      "token": "accent"
+    },
+    {
+      "char": "w",
+      "paints": "working state",
+      "token": "stWork"
+    },
+    {
+      "char": "n",
+      "paints": "needs-you state",
+      "token": "stNeed"
+    },
+    {
+      "char": "r",
+      "paints": "done state",
+      "token": "stReady"
+    },
+    {
+      "char": "f",
+      "paints": "failed state",
+      "token": "stFail"
+    }
+  ],
+  "sprites": [
+    {
+      "builtin": true,
+      "name": "switchboard",
+      "on": true
+    },
+    {
+      "builtin": true,
+      "name": "typist",
+      "on": true
+    },
+    {
+      "builtin": true,
+      "name": "teacup",
+      "on": true
+    },
+    {
+      "builtin": true,
+      "name": "signal",
+      "on": true
+    },
+    {
+      "builtin": true,
+      "name": "robot",
+      "on": true
+    },
+    {
+      "builtin": true,
+      "name": "gears",
+      "on": true
+    },
+    {
+      "builtin": true,
+      "name": "planet",
+      "on": true
+    },
+    {
+      "builtin": true,
+      "name": "rocket",
+      "on": true
+    }
+  ],
+  "transparent": " ",
+  "width": 48
+}

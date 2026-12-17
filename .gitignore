@@ -1,5 +1,18 @@
 .DS_Store
+.agent-grid/
+pixdiff-out/
+
+# Go build outputs
 /switchboard
+/go/switchboard
+/go/switchboard-hostd
 /dist/
 /release/
-/hostdbin/switchboard-hostd-*
+/go/dist/
+/go/release/
+/go/hostdbin/switchboard-hostd-*
+
+# Rust build outputs & lockfile
+rust/target/
+**/target/
+rust/Cargo.lock

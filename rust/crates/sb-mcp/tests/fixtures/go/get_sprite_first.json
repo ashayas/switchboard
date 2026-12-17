@@ -1,0 +1,613 @@
+{
+  "frames": [
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a",
+      "              a#",
+      "              a"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a",
+      "              a",
+      "              aa#"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a",
+      "              aa",
+      "               aa",
+      "                aa#"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a",
+      "              aa",
+      "               aa",
+      "                aaa",
+      "                  aa#"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a",
+      "               a",
+      "               aa",
+      "                 aa   #",
+      "                  aaaaa"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a",
+      "              aa",
+      "               aa      a#",
+      "                 aa   aa",
+      "                  aaaa"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a",
+      "               a         #",
+      "               aa       aa",
+      "                 aa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a",
+      "               a         a",
+      "               aa       aa",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a",
+      "               a         a",
+      "               aa       aa",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a",
+      "               a         a",
+      "               aa       aa",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a",
+      "               a         a",
+      "               aa       aa",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a",
+      "               a         a",
+      "               aa       aa",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a",
+      "               a         a",
+      "               aa       aa",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a",
+      "               a         a",
+      "               aa       aa",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a   n",
+      "               a         a   #n",
+      "               aa       aa    n",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a   n",
+      "               a         a    n",
+      "               aa       aa  #nn",
+      "                aaa   aaa",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a   n",
+      "               a         a   nn",
+      "               aa       aa  nn",
+      "                aaa   aaa #nn",
+      "                  aaaaa"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a   n",
+      "               a         a   nn",
+      "               aa       aa  nn",
+      "                aaa   aaa nnn",
+      "                  aaaaa #nn"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a   n",
+      "               a         a   n",
+      "               aa       aa  nn",
+      "                aaa   #aa nn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a   n",
+      "               a         a   nn",
+      "               aa   #n  aa  nn",
+      "                aaa  nnaa nn",
+      "                  aaaaannnn"
+    ],
+    [
+      "             aaa  .   .  aaa  .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a           a   n",
+      "               a   #     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n       a   n",
+      "               a   n     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n       a   n",
+      "               a   n     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n       a   n",
+      "               a   n     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n       a   n",
+      "               a   n     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n       a   n",
+      "               a   n     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n       a   n",
+      "               a   n     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n       a   n",
+      "               a   n     a   n",
+      "               aa  nn   aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n",
+      "               a   n  r# a   n",
+      "               aa  nn r aa  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n",
+      "               a   n  r  a   n",
+      "               aa  nn rr#a  nn",
+      "                aaa nnnaa nnn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n",
+      "               a   n  rr a   n",
+      "               aa  nn  rra  nn",
+      "                aaa nnnarr#nn",
+      "                  aaaannnnn"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n",
+      "               a   n  rr a   n",
+      "               aa  nn  rra  nn",
+      "                aaa nnnarrrnn",
+      "                  aaaannnnrr#"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n",
+      "               a   n   r a   n",
+      "               aa  nn  rra  nn",
+      "                aaa nnnaarrnn #",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n",
+      "               a   n  rr a   n",
+      "               aa  nn  rra  nn r#",
+      "                aaa nnnaarrnn rr",
+      "                  aaaannnnrrrr"
+    ],
+    [
+      "             aaa nnn  .  aaa nnn  .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n",
+      "               a   n   r a   n   #",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnaarrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "             aaa nnn rrr aaa nnn rrr",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a   n   r   a   n   r",
+      "               a   n   r a   n   r",
+      "               aa  nn  rra  nn  rr",
+      "                aaa nnnarrrnn rrr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a       r       n",
+      "               a   #   r #   n   #",
+      "               aa   n  rr   nn  r",
+      "                aaa  nnarrrnn rr",
+      "                  aaaannnnrrrrr"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a       r       n",
+      "               a       r     n",
+      "               aaa     rrr  nn",
+      "                 aa  #n# rrn  r#",
+      "                   aaaannn rrrr"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a       r       n",
+      "              aa      rr     nn",
+      "               aa      rr   nn",
+      "                aaa     rrrnn",
+      "                  aa#   #nrr#"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a       r       n",
+      "              aa      rr     nn",
+      "               aa      rr   nn",
+      "                a#      r# #n"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++",
+      "              a       r       n",
+      "              a#      r#     #n",
+      "              aa      rr     nn"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++"
+    ],
+    [
+      "              .   .   .   .   .   .",
+      "",
+      "             +++ +++ +++ +++ +++ +++"
+    ]
+  ],
+  "name": "switchboard",
+  "still": 50
+}

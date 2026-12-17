@@ -1,0 +1,25 @@
+[package]
+name = "sb-scripts"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "1"
+chrono = "0.4"
+crossbeam-channel = "0.5"
+hex = "0.4"
+log = "0.4"
+parking_lot = "0.12"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+caution-wire = { path = "../caution-wire" }
+sb-core = { path = "../sb-core" }
+sb-lisp = { path = "../sb-lisp" }
+sb-platform = { path = "../sb-platform" }
+sb-uiscript = { path = "../sb-uiscript" }
+
+[dev-dependencies]
+tempfile = "3"
