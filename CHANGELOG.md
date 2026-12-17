@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.4
+
+- Added growing input box
+- Styling update
+- Improved PR feature
+
 ## 0.38.3
 
 - Added a default worktree behaviour setting
