@@ -155,7 +155,7 @@ func (v *View) dropFiles(files []caution.File, x, y float64) {
 		return
 	}
 	_, h := v.s.Viewport()
-	if v.dialog == nil && y >= h-consoleH-v.cmdTray.height()-v.dMsgH {
+	if v.dialog == nil && y >= h-v.barH-v.cmdTray.height()-v.dMsgH {
 		v.cmdTray.add(files)
 		return
 	}

@@ -6,7 +6,7 @@ require (
 	github.com/chromedp/cdproto v0.160.12
 	github.com/chromedp/chromedp v0.24.4
 	github.com/gorilla/websocket v1.5.3
-	github.com/nullentropy/caution v1.9.2
+	github.com/nullentropy/caution v1.9.3
 	github.com/nullentropy/cterm v0.3.6
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0

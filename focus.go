@@ -346,7 +346,7 @@ func (f *focusView) build() {
 			hints([][2]string{{"Esc", "leave the message box"}, {"J K", "switch"}, {"Esc Esc", "all sessions"}}), f.clock))
 
 	draft := f.v.hub.Draft(a)
-	f.composer = caution.Textarea(draft.Text).Placeholder(f.hint()).Rows(2).EnterSends().
+	f.composer = caution.Textarea(draft.Text).Placeholder(f.hint()).Rows(2).MaxRows(4).EnterSends().
 		Anchor(caution.A{Left: px(20), Right: px(120), Top: px(14), Bottom: px(14)})
 	f.mention = newMentions(f)
 	f.composer.OnInput(func(s string) {
@@ -363,11 +363,12 @@ func (f *focusView) build() {
 	f.tray.onChange = f.keepDraft
 	f.note = caution.Label("").FontSize(12).Color("$stNeed").Anchor(caution.A{Left: px(24), Right: px(24), CenterY: px(0)})
 	f.noteBar = caution.Panel().Dock("bottom").H(0).Bg("$panel").Clips().Kids(f.note)
-	compose := caution.Panel().Dock("bottom").H(84).Bg("$panel").Kids(
+	compose := caution.Panel().Dock("bottom").H(81).Bg("$panel").Kids(
 		f.composer,
 		caution.Button("Send").Primary().W(84).Anchor(caution.A{Right: px(20), CenterY: px(0)}).
 			OnClick(func() { f.send(valueOf(f.composer)) }),
 	)
+	f.composer.OnHeight(func(h float64) { compose.H(h + 28) })
 	if f.archived {
 		compose = caution.Panel().Dock("bottom").H(56).Bg("$panel").Kids(
 			caution.Label("This session is archived. Restore it to send it a message.").FontSize(13).Color("$inkDim").

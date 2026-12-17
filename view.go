@@ -34,7 +34,8 @@ const (
 	tileH    = 138.0
 	wallPad  = 24.0
 	gap      = 14.0
-	consoleH = 56.0
+	consoleH = 76.0
+	barPad   = 23.0
 	dMsgMax  = 2
 	dMsgLine = 17.0
 	dMsgPad  = 9.0
@@ -72,6 +73,7 @@ type View struct {
 	dText                      string
 	dSpans                     []caution.Span
 	dWidth, dMsgH              float64
+	barH                       float64
 	cmdTray                    *tray
 	tiles                      map[*Agent]*tile
 	order, shown               []*Agent
@@ -484,7 +486,12 @@ func (v *View) buildConsole() *caution.Node {
 	if v.s != nil {
 		v.fitConsole(v.s.Viewport())
 	}
-	v.cmd = caution.Textarea("").Rows(1).EnterSends().Placeholder("Ask the dispatcher to start, steer or report on sessions, or to run a goal as a swarm")
+	v.cmd = caution.Textarea("").Rows(2).MaxRows(4).EnterSends().Placeholder("Ask the dispatcher to start, steer or report on sessions, or to run a goal as a swarm")
+	v.barH = consoleH
+	v.cmd.OnHeight(func(h float64) {
+		v.barH = h + barPad
+		v.console.H(v.barH)
+	})
 	v.cmd.OnInput(func(s string) {
 		v.barPick.input(s)
 		v.keepBarDraft()
@@ -492,7 +499,7 @@ func (v *View) buildConsole() *caution.Node {
 	v.cmd.OnSubmit(v.submitBar)
 	v.cmd.OnLargePaste(v.largePaste(d))
 	v.barPick = newBarPicker(v)
-	return caution.Panel().Dock("bottom").H(consoleH).Bg("$titlebar").Clips().Kids(
+	return caution.Panel().Dock("bottom").H(v.barH).Bg("$titlebar").Clips().Kids(
 		caution.Panel().H(1).Bg("$edgeSoft").Anchor(caution.A{Left: px(0), Right: px(0), Top: px(0)}),
 		caution.HStack().Gap(10).Align("center").Anchor(caution.A{Left: px(16), Right: px(16), CenterY: px(0)}).Kids(
 			icon(icSparkles, 16, "$accent"), v.cmd.Fill(1), kbd(platform.ModLabel+"L"), v.dActions,
