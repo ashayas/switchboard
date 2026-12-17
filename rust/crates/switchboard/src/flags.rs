@@ -175,6 +175,9 @@ pub fn parse(args: &[String]) -> Result<Options, FlagError> {
             if name == "help" || name == "h" {
                 return Err(FlagError::Help);
             }
+            if cfg!(target_os = "macos") && name.starts_with("psn_") {
+                continue;
+            }
             return Err(FlagError::Bad(format!("flag provided but not defined: -{name}")));
         };
         match def.kind {
@@ -344,5 +347,13 @@ mod tests {
         assert!(u.starts_with("Usage of switchboard:\n  -addr string\n    \tserve browsers"), "{u}");
         assert!(u.contains("  -demo\n    \tfill the window"), "{u}");
         assert!(u.contains("  -demo-sessions int\n    \thow many pretend sessions -demo starts (default 7)\n"), "{u}");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_launch_services_psn_flag_is_ignored() {
+        let o = p(&["-psn_0_123456"]).unwrap();
+        assert!(o.args.is_empty());
+        assert!(!o.demo);
     }
 }

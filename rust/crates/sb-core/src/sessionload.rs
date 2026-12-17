@@ -197,39 +197,43 @@ impl Hub {
 
     /// Go `watchLoad`: background loop reporting overload/recovery to scripts and the dispatcher.
     pub fn watch_load(self: &Arc<Self>) {
-        let mut watches: HashMap<String, sb_sys::LoadWatch> = HashMap::new();
-        loop {
-            std::thread::sleep(Duration::from_secs(15));
-            let mut targets = vec![String::new()];
-            targets.extend(self.busy_hosts());
-            for on in targets {
-                let w = watches.entry(on.clone()).or_default();
-                let Ok(s) = self.load_of(&on) else { continue };
-                let mut msg = w.step(&s);
-                if msg.is_empty() || (on.is_empty() && !self.any_working()) {
-                    continue;
+        let h = Arc::downgrade(self);
+        std::thread::spawn(move || {
+            let mut watches: HashMap<String, sb_sys::LoadWatch> = HashMap::new();
+            loop {
+                std::thread::sleep(Duration::from_secs(15));
+                let Some(hub) = h.upgrade() else { return };
+                let mut targets = vec![String::new()];
+                targets.extend(hub.busy_hosts());
+                for on in targets {
+                    let w = watches.entry(on.clone()).or_default();
+                    let Ok(s) = hub.load_of(&on) else { continue };
+                    let mut msg = w.step(&s);
+                    if msg.is_empty() || (on.is_empty() && !hub.any_working()) {
+                        continue;
+                    }
+                    if !on.is_empty() {
+                        msg = msg.replacen("The machine", &format!("Host {on}"), 1);
+                    }
+                    let heavy: Vec<String> = hub.session_loads(&on).into_iter().take(3).map(|l| l.to_string()).collect();
+                    if !heavy.is_empty() {
+                        msg.push_str(" Busiest sessions: ");
+                        msg.push_str(&heavy.join("; "));
+                        msg.push('.');
+                    }
+                    let mut extra = serde_json::Map::new();
+                    extra.insert("host".into(), serde_json::Value::String(on));
+                    extra.insert("message".into(), serde_json::Value::String(msg.clone()));
+                    if s.overloaded() {
+                        hub.scripts().event("overloaded", None, Some(extra));
+                    } else {
+                        hub.scripts().event("recovered", None, Some(extra));
+                    }
+                    hub.mu.lock().reports.push(msg);
+                    hub.flush_reports();
                 }
-                if !on.is_empty() {
-                    msg = msg.replacen("The machine", &format!("Host {on}"), 1);
-                }
-                let heavy: Vec<String> = self.session_loads(&on).into_iter().take(3).map(|l| l.to_string()).collect();
-                if !heavy.is_empty() {
-                    msg.push_str(" Busiest sessions: ");
-                    msg.push_str(&heavy.join("; "));
-                    msg.push('.');
-                }
-                let mut extra = serde_json::Map::new();
-                extra.insert("host".into(), serde_json::Value::String(on));
-                extra.insert("message".into(), serde_json::Value::String(msg.clone()));
-                if s.overloaded() {
-                    self.scripts().event("overloaded", None, Some(extra));
-                } else {
-                    self.scripts().event("recovered", None, Some(extra));
-                }
-                self.mu.lock().reports.push(msg);
-                self.flush_reports();
             }
-        }
+        });
     }
 
     /// Go `anyWorking`.
@@ -244,5 +248,18 @@ impl Hub {
             }
         }
         false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn watch_load_spawns_without_blocking() {
+        let hub = Hub::new(Default::default(), "");
+        let t0 = std::time::Instant::now();
+        hub.watch_load();
+        assert!(t0.elapsed() < Duration::from_secs(1), "watch_load blocked caller thread");
     }
 }

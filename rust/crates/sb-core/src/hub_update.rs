@@ -60,30 +60,39 @@ impl Hub {
         if sb_update::parse_tag(&u.version()).is_none() {
             return;
         }
-        let ready = u.ready_tag();
-        if !ready.is_empty() {
-            self.set_update_ready(&ready);
-        }
-        let mut last = String::new();
-        loop {
-            if !self.settings().updates_off {
-                match self.stage_update() {
-                    Err(e) => {
-                        let msg = e.to_string();
-                        if msg != last {
-                            eprintln!("update check: {e}");
-                            last = msg;
-                        }
-                    }
-                    Ok(tag) if !tag.is_empty() => {
-                        last.clear();
-                        self.set_update_ready(&tag);
-                    }
-                    Ok(_) => {}
+        let h = Arc::downgrade(self);
+        std::thread::spawn(move || {
+            let ready = u.ready_tag();
+            if !ready.is_empty() {
+                if let Some(hub) = h.upgrade() {
+                    hub.set_update_ready(&ready);
+                } else {
+                    return;
                 }
             }
-            std::thread::sleep(Duration::from_secs(3600));
-        }
+            let mut last = String::new();
+            loop {
+                let Some(hub) = h.upgrade() else { return };
+                if !hub.settings().updates_off {
+                    match hub.stage_update() {
+                        Err(e) => {
+                            let msg = e.to_string();
+                            if msg != last {
+                                eprintln!("update check: {e}");
+                                last = msg;
+                            }
+                        }
+                        Ok(tag) if !tag.is_empty() => {
+                            last.clear();
+                            hub.set_update_ready(&tag);
+                        }
+                        Ok(_) => {}
+                    }
+                }
+                drop(hub);
+                std::thread::sleep(Duration::from_secs(3600));
+            }
+        });
     }
 
     /// Go `stageUpdate`: serialize staging downloads via `stage_mu`.

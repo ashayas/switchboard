@@ -443,6 +443,17 @@ pub fn prepare_app() {
         n.prepare_app();
         return;
     }
+    #[cfg(target_os = "macos")]
+    {
+        if std::env::current_exe()
+            .ok()
+            .and_then(|p| p.to_str().map(|s| s.contains(".app/Contents/MacOS/")))
+            .unwrap_or(false)
+        {
+            let _ = log_to_file();
+            use_path_from_login_shell("/bin/zsh");
+        }
+    }
     #[cfg(target_os = "linux")]
     {
         if unsafe { libc::isatty(0) } == 0 {
