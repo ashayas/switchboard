@@ -102,6 +102,8 @@ type View struct {
 	barPick                    *barPicker
 	limitsBox                  *caution.Node
 	updateBox                  *caution.Node
+	updateBtn, updatePick      *caution.Node
+	headMark                   *caution.Node
 	upd                        updateRun
 	rows                       map[*Agent]*railRow
 	dialog                     *caution.Node
@@ -155,7 +157,7 @@ type View struct {
 	recapPop                   *caution.Node
 	recapGoal                  string
 	recapChip                  *caution.Node
-	updateLabel                string
+	updateLabel, updateTip     string
 	limitCols, limitColNodes   []*caution.Node
 	limitDrawn                 map[string]*limitGroup
 	chipW                      float64
@@ -295,6 +297,7 @@ func (v *View) build() *caution.Node {
 	v.opMenus = len(v.set.Operators) > 0
 	v.limitsBox = caution.HStack().Gap(limitsGap).Align("center")
 	v.updateBox = caution.HStack().Align("center")
+	v.buildUpdateButton()
 	v.drawUpdate()
 	v.drawLimits()
 	v.compact = caution.RichText().FontSize(12).Color("$inkDim")
@@ -303,7 +306,8 @@ func (v *View) build() *caution.Node {
 		v.stat("need", stateWords["need"]), v.stat("work", stateWords["work"]), v.stat("done", stateWords["done"]), v.spentStat,
 	)
 	v.headTitle = caution.Label(appName).FontSize(15).Weight(650)
-	v.headBrand = caution.HStack().Gap(brandGap).Align("center").Kids(brandMark(), v.headTitle)
+	v.headMark = brandMark()
+	v.headBrand = caution.HStack().Gap(brandGap).Align("center").Kids(v.headMark, v.headTitle)
 	v.newBtn = newSessionButton(v.openNew)
 	v.buildClean()
 	v.headRight = caution.HStack().Gap(rightGap).Align("center").Anchor(caution.A{Right: px(headerPadR), CenterY: px(0)})
@@ -431,6 +435,9 @@ func (v *View) placeHeader() {
 	statsX := inset + statsLeft
 	if v.headTitle != nil && v.headTitle.Parent() == nil {
 		statsX = inset + headerPadL + brandIconW + headerGap
+		if v.updateBtn != nil && v.updateBtn.Parent() != nil {
+			statsX += brandGap + cleanIconW
+		}
 	}
 	v.headBrand.Anchor(caution.A{Left: px(headerPadL + inset), CenterY: px(0)})
 	v.statsRow.Anchor(caution.A{Left: px(statsX), CenterY: px(0)})
@@ -1030,7 +1037,7 @@ func (v *View) updateChanged() {
 
 func (v *View) drawUpdate() {
 	v.updateBox.Clear()
-	v.updateLabel = ""
+	v.updateLabel, v.updateTip = "", ""
 	if v.hub.restarting.Load() {
 		v.updateLabel = "Restarting…"
 		v.updateBox.Add(caution.Button(v.updateLabel).SetDisabled(true))
@@ -1038,8 +1045,8 @@ func (v *View) drawUpdate() {
 		v.updateLabel = "Restarts when idle"
 		v.updateBox.Add(caution.Button(v.updateLabel).Tip("Restarts into " + strings.TrimPrefix(tag, "v") + " once every session is idle").OnClick(v.restartToUpdate))
 	} else if tag != "" {
-		v.updateLabel = "Update " + strings.TrimPrefix(tag, "v") + " ready"
-		v.updateBox.Add(caution.Button(v.updateLabel).Tip("Restart Switchboard into the new version").OnClick(v.restartToUpdate))
+		v.updateTip = "Update " + strings.TrimPrefix(tag, "v") + " is ready"
+		v.updatePick.Tip(v.updateTip)
 	}
 	if v.header != nil {
 		v.fitHeader()

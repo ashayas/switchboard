@@ -67,6 +67,7 @@ const (
 	icHeadset  = "\ue5bd"
 	icFilter   = "\ue460"
 	icCopy     = "\ue09e"
+	icRocket   = "\ue286"
 )
 
 func stateIcon(s State) string {
@@ -100,7 +101,7 @@ func agentIcon(provider string) string {
 }
 
 var operatorIcons = []struct{ name, glyph string }{
-	{"rocket", "\ue286"}, {"ghost", "\ue20e"}, {"cat", "\ue38c"}, {"bird", "\ue3c5"},
+	{"rocket", icRocket}, {"ghost", "\ue20e"}, {"cat", "\ue38c"}, {"bird", "\ue3c5"},
 	{"fish", "\ue3a6"}, {"rabbit", "\ue4f6"}, {"turtle", "\ue4f9"}, {"flame", "\ue0d2"},
 	{"leaf", "\ue2de"}, {"anchor", "\ue03f"}, {"crown", "\ue1d6"}, {"star", "\ue176"},
 	{"heart", "\ue0f2"}, {"moon", "\ue11e"}, {"gem", "\ue242"}, {"compass", "\ue09b"},

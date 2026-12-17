@@ -44,6 +44,7 @@ type headerLayout struct {
 	titleW, bigW, compactW float64
 	limitsW                float64
 	updateW, chipW         float64
+	updateBtnW             float64
 	cleanW                 float64
 }
 
@@ -93,6 +94,9 @@ func (l headerLayout) brandEnd(s headerShow) float64 {
 	end := l.inset + headerPadL + brandIconW
 	if s.title {
 		end += brandGap + l.titleW
+	}
+	if s.update && l.updateBtnW > 0 {
+		end += brandGap + l.updateBtnW
 	}
 	return end
 }
@@ -144,6 +148,12 @@ func newSessionButton(open func()) *caution.Node {
 	)
 }
 
+func (v *View) buildUpdateButton() {
+	v.updatePick = caution.Glass().HoverFill("$hover").Anchor(fill()).OnPick(func(_, _ float64, _ *caution.Node) { v.restartToUpdate() })
+	v.updateBtn = caution.Panel().W(cleanIconW).H(cleanIconW).Radius(7).Bg("$panelAlt").Border("$edgeSoft", 1).Kids(
+		icon(icRocket, 14, "$accent").Anchor(caution.A{CenterX: px(0), CenterY: px(0)}), v.updatePick)
+}
+
 func buttonW(label string) float64 { return textW(label, 13, false) + 2*controlPadX }
 
 func spacedTextW(s string, size float64) float64 {
@@ -160,6 +170,9 @@ func (v *View) headerLayout(width float64) headerLayout {
 		limitsW: v.limitsW}
 	if v.updateLabel != "" {
 		l.updateW = buttonW(v.updateLabel)
+	}
+	if v.updateTip != "" {
+		l.updateBtnW = cleanIconW
 	}
 	l.chipW = v.chipW
 	if v.cleanable || v.cleanBusy {
@@ -182,7 +195,14 @@ func (v *View) fitHeader() {
 
 func (v *View) showHeader(s headerShow) {
 	setKid(v.header, v.headBrand, s.brand)
-	setKid(v.headBrand, v.headTitle, s.title)
+	brand := []*caution.Node{v.headMark}
+	if s.title {
+		brand = append(brand, v.headTitle)
+	}
+	if s.update && v.updateTip != "" {
+		brand = append(brand, v.updateBtn)
+	}
+	setKids(v.headBrand, brand)
 	setKid(v.header, v.statsRow, s.stats && s.bigStats)
 	setKid(v.header, v.compact, s.stats && !s.bigStats)
 	if s.limits {
