@@ -416,14 +416,75 @@ pub fn set_dock_icon(png: &[u8]) {
         }
     }
 }
+#[cfg(target_os = "macos")]
+fn macos_osascript_dialog(script: &str, args: &[&str]) -> anyhow::Result<String> {
+    let mut cmd = std::process::Command::new("/usr/bin/osascript");
+    cmd.arg("-e").arg("on run argv");
+    cmd.arg("-e").arg(script);
+    cmd.arg("-e").arg("end run");
+    cmd.arg("--");
+    for a in args {
+        cmd.arg(a);
+    }
+    let out = cmd.output()?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        // macOS AppleScript error -128 is "User canceled" (same as Go returning ("", nil)).
+        if err.contains("-128") || err.contains("User canceled") {
+            return Ok(String::new());
+        }
+        anyhow::bail!("osascript dialog: {}", err.trim());
+    }
+    let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    Ok(s.trim_end_matches('/').to_string().if_empty_keep(&s))
+}
+
+#[cfg(target_os = "macos")]
+trait EmptyKeep {
+    fn if_empty_keep(self, orig: &str) -> String;
+}
+#[cfg(target_os = "macos")]
+impl EmptyKeep for String {
+    fn if_empty_keep(self, orig: &str) -> String {
+        if self.is_empty() && orig == "/" { "/".into() } else { self }
+    }
+}
+
 pub fn choose_file(t: &str) -> anyhow::Result<String> {
-    native()?.file_dialog(DialogKind::OpenFile, t, "")
+    if let Ok(n) = native() {
+        return n.file_dialog(DialogKind::OpenFile, t, "");
+    }
+    #[cfg(target_os = "macos")]
+    return macos_osascript_dialog(
+        "POSIX path of (choose file with prompt (item 1 of argv) of type {\"public.json\"})",
+        &[t],
+    );
+    #[cfg(not(target_os = "macos"))]
+    Err(anyhow::anyhow!("no native platform installed"))
 }
 pub fn choose_save_file(t: &str, n: &str) -> anyhow::Result<String> {
-    native()?.file_dialog(DialogKind::SaveFile, t, n)
+    if let Ok(nat) = native() {
+        return nat.file_dialog(DialogKind::SaveFile, t, n);
+    }
+    #[cfg(target_os = "macos")]
+    return macos_osascript_dialog(
+        "POSIX path of (choose file name with prompt (item 1 of argv) default name (item 2 of argv))",
+        &[t, n],
+    );
+    #[cfg(not(target_os = "macos"))]
+    Err(anyhow::anyhow!("no native platform installed"))
 }
 pub fn choose_folder(t: &str) -> anyhow::Result<String> {
-    native()?.file_dialog(DialogKind::OpenFolder, t, "")
+    if let Ok(n) = native() {
+        return n.file_dialog(DialogKind::OpenFolder, t, "");
+    }
+    #[cfg(target_os = "macos")]
+    return macos_osascript_dialog(
+        "POSIX path of (choose folder with prompt (item 1 of argv))",
+        &[t],
+    );
+    #[cfg(not(target_os = "macos"))]
+    Err(anyhow::anyhow!("no native platform installed"))
 }
 pub fn shift_held() -> bool {
     native().is_ok_and(|n| n.shift_held())

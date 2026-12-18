@@ -868,9 +868,48 @@ impl UiHost {
             h.term_store = ts;
         }
         let weak = v.weak();
+        let sess = v.s.clone();
         let hub = v.hub.clone();
         let pending_ask = h.pending_ask_send.clone();
         let initial_set = v.set.clone();
+        // Run a View mutation immediately if View is not currently borrowed, otherwise defer
+        // onto the session thread so re-entrant calls from View hotkeys/hooks never panic.
+        fn run_view_mut(
+            weak: &Weak<RefCell<View>>,
+            sess: &Option<Session>,
+            f: impl FnOnce(&mut View) + 'static,
+        ) {
+            if let Some(vr) = weak.upgrade() {
+                if let Ok(mut v) = vr.try_borrow_mut() {
+                    f(&mut v);
+                } else if let Some(s) = sess {
+                    let w = weak.clone();
+                    s.update(move || {
+                        if let Some(vr) = w.upgrade() {
+                            f(&mut vr.borrow_mut());
+                        }
+                    });
+                }
+            }
+        }
+        fn run_view_ref(
+            weak: &Weak<RefCell<View>>,
+            sess: &Option<Session>,
+            f: impl FnOnce(&View) + 'static,
+        ) {
+            if let Some(vr) = weak.upgrade() {
+                if let Ok(v) = vr.try_borrow() {
+                    f(&v);
+                } else if let Some(s) = sess {
+                    let w = weak.clone();
+                    s.update(move || {
+                        if let Some(vr) = w.upgrade() {
+                            f(&vr.borrow());
+                        }
+                    });
+                }
+            }
+        }
         h.get_settings = Rc::new({
             let weak = weak.clone();
             let hub = hub.clone();
@@ -885,23 +924,13 @@ impl UiHost {
         });
         h.show_dialog = Rc::new({
             let weak = weak.clone();
-            move |d| {
-                if let Some(vr) = weak.upgrade() {
-                    if let Ok(mut v) = vr.try_borrow_mut() {
-                        v.show_dialog(d);
-                    }
-                }
-            }
+            let sess = sess.clone();
+            move |d| run_view_mut(&weak, &sess, move |v| v.show_dialog(d))
         });
         h.close_dialog = Rc::new({
             let weak = weak.clone();
-            move || {
-                if let Some(vr) = weak.upgrade() {
-                    if let Ok(mut v) = vr.try_borrow_mut() {
-                        v.close_dialog();
-                    }
-                }
-            }
+            let sess = sess.clone();
+            move || run_view_mut(&weak, &sess, View::close_dialog)
         });
         h.is_dialog_open = Rc::new({
             let weak = weak.clone();
@@ -927,73 +956,79 @@ impl UiHost {
         });
         h.close_focus = Rc::new({
             let weak = weak.clone();
-            move || {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow_mut().close_focus();
-                }
-            }
+            let sess = sess.clone();
+            move || run_view_mut(&weak, &sess, View::close_focus)
         });
         h.open_link = Rc::new({
             let weak = weak.clone();
+            let sess = sess.clone();
             move |raw| {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow().open_link(raw);
-                }
+                let raw = raw.to_string();
+                run_view_ref(&weak, &sess, move |v| v.open_link(&raw));
             }
         });
         h.open_agent = Rc::new({
             let weak = weak.clone();
+            let sess = sess.clone();
             move |a| {
-                if let Some(vr) = weak.upgrade() {
-                    let mut v = vr.borrow_mut();
+                run_view_mut(&weak, &sess, move |v| {
                     if let Some(w) = v.hooks.wall.clone() {
-                        w.select_agent(&mut v, &a);
+                        w.select_agent(v, &a);
                     }
                     v.open_focus(&a);
-                }
+                });
             }
         });
         h.open_changes_at = Rc::new({
             let weak = weak.clone();
+            let sess = sess.clone();
             move |orig, path| {
                 if let Some(vr) = weak.upgrade() {
-                    let chg = {
-                        let mut v = vr.borrow_mut();
+                    if let Ok(mut v) = vr.try_borrow_mut() {
                         if let Some(w) = v.hooks.wall.clone() {
                             w.select_agent(&mut v, &orig);
                         }
                         v.show_focus(&orig);
-                        v.focus.get::<FocusView>().and_then(|fv| fv.borrow().chg.clone())
-                    };
-                    if let Some(chg) = chg {
-                        ChangesPane::open_at(&chg, &path);
+                        let chg = v.focus.get::<FocusView>().and_then(|fv| fv.borrow().chg.clone());
+                        drop(v);
+                        if let Some(chg) = chg {
+                            ChangesPane::open_at(&chg, &path);
+                        }
+                    } else if let Some(s) = &sess {
+                        let w = weak.clone();
+                        s.update(move || {
+                            if let Some(vr) = w.upgrade() {
+                                let chg = {
+                                    let mut v = vr.borrow_mut();
+                                    if let Some(wh) = v.hooks.wall.clone() {
+                                        wh.select_agent(&mut v, &orig);
+                                    }
+                                    v.show_focus(&orig);
+                                    v.focus.get::<FocusView>().and_then(|fv| fv.borrow().chg.clone())
+                                };
+                                if let Some(chg) = chg {
+                                    ChangesPane::open_at(&chg, &path);
+                                }
+                            }
+                        });
                     }
                 }
             }
         });
         h.stage_session = Rc::new({
             let weak = weak.clone();
-            move |a| {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow_mut().stage_session(&a);
-                }
-            }
+            let sess = sess.clone();
+            move |a| run_view_mut(&weak, &sess, move |v| v.stage_session(&a))
         });
         h.open_pr_dialog = Rc::new({
             let weak = weak.clone();
-            move |a, cli| {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow_mut().open_pr_dialog(&a, &cli);
-                }
-            }
+            let sess = sess.clone();
+            move |a, cli| run_view_mut(&weak, &sess, move |v| v.open_pr_dialog(&a, &cli))
         });
         h.open_operator = Rc::new({
             let weak = weak.clone();
-            move |id| {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow_mut().open_operator(&id);
-                }
-            }
+            let sess = sess.clone();
+            move |id| run_view_mut(&weak, &sess, move |v| v.open_operator(&id))
         });
         h.large_paste = Rc::new({
             let weak = weak.clone();
@@ -1008,49 +1043,40 @@ impl UiHost {
         });
         h.archive_session = Rc::new({
             let weak = weak.clone();
-            move |a| {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow_mut().archive_session(&a);
-                }
-            }
+            let sess = sess.clone();
+            move |a| run_view_mut(&weak, &sess, move |v| v.archive_session(&a))
         });
         h.confirm_end = Rc::new({
             let weak = weak.clone();
+            let sess = sess.clone();
             move |a| {
-                if let Some(vr) = weak.upgrade() {
-                    let mut v = vr.borrow_mut();
+                run_view_mut(&weak, &sess, move |v| {
                     if let Some(w) = v.hooks.wall.clone() {
-                        w.confirm_end(&mut v, &a);
+                        w.confirm_end(v, &a);
                     }
-                }
+                });
             }
         });
         h.confirm_remove = Rc::new({
             let weak = weak.clone();
+            let sess = sess.clone();
             move |a| {
-                if let Some(vr) = weak.upgrade() {
-                    let mut v = vr.borrow_mut();
+                run_view_mut(&weak, &sess, move |v| {
                     if let Some(w) = v.hooks.wall.clone() {
-                        w.confirm_remove(&mut v, &a);
+                        w.confirm_remove(v, &a);
                     }
-                }
+                });
             }
         });
         h.restore_look = Rc::new({
             let weak = weak.clone();
-            move || {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow().restore_look();
-                }
-            }
+            let sess = sess.clone();
+            move || run_view_ref(&weak, &sess, View::restore_look)
         });
         h.sync_menus = Rc::new({
             let weak = weak.clone();
-            move || {
-                if let Some(vr) = weak.upgrade() {
-                    vr.borrow_mut().sync_menus();
-                }
-            }
+            let sess = sess.clone();
+            move || run_view_mut(&weak, &sess, View::sync_menus)
         });
         h.session_menu = Rc::new({
             let weak = weak.clone();
@@ -1599,7 +1625,9 @@ impl FocusView {
                 let fv = Rc::downgrade(&fv);
                 move || {
                     if let Some(fv) = fv.upgrade() {
-                        fv.borrow_mut().fit_head();
+                        if let Ok(mut f) = fv.try_borrow_mut() {
+                            f.fit_head();
+                        }
                     }
                 }
             })),
@@ -3462,15 +3490,22 @@ impl FocusView {
     }
 
     fn build_card(this: &Rc<RefCell<Self>>, s: &Snapshot) {
-        {
+        let close_stale = {
             let mut f = this.borrow_mut();
             f.card.clear();
             f.cmd_cut = false;
             if let Some(dlg) = &f.ask_dlg {
                 if (f.ui.is_dialog_open)(dlg) && s.pending.first().map(|p| p.req_id.as_str()) != Some(&f.asked) {
-                    (f.ui.close_dialog)();
+                    Some(f.ui.close_dialog.clone())
+                } else {
+                    None
                 }
+            } else {
+                None
             }
+        };
+        if let Some(close) = close_stale {
+            close();
         }
         if s.state == State::Waiting {
             FocusView::wait_card(this, s);
@@ -4503,5 +4538,22 @@ mod tests {
         vr.borrow_mut().close_focus();
         assert!(vr.borrow().focus.get::<FocusView>().is_none());
         assert!(!vr.borrow().slim);
+    }
+
+    #[test]
+    fn focus_host_callbacks_do_not_panic_when_view_already_borrowed() {
+        let hub = Hub::new(BTreeMap::new(), "");
+        let vr = View::new(None, hub, false);
+        let host = {
+            let v = vr.borrow();
+            UiHost::from_view(&v)
+        };
+        // Simulate a hotkey or View method holding &mut View while TermPane/ChangesPane
+        // invokes sync_menus, restore_look, close_dialog, or show_dialog.
+        let _held = vr.borrow_mut();
+        (host.sync_menus)();
+        (host.restore_look)();
+        (host.close_dialog)();
+        (host.show_dialog)(dialog("Test"));
     }
 }

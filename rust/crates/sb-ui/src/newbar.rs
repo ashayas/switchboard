@@ -82,7 +82,7 @@ pub struct BarItemLook {
 #[derive(Clone, Default)]
 pub struct BarItem {
     pub look: BarItemLook,
-    pub run: Option<Rc<dyn Fn()>>,
+    pub run: Option<Rc<dyn Fn(&mut View)>>,
 }
 
 /// Go `promptRows`: how many rows the prompt needs at `cols` characters a row, 1 to `BAR_MAX_ROW`.
@@ -473,7 +473,7 @@ impl NewBar {
             && (self.force_folders || self.prompt_empty())
     }
 
-    pub fn folder_items(&self, v: &View) -> Vec<BarItem> {
+    pub fn folder_items(&self, _v: &View) -> Vec<BarItem> {
         let mut list = self.recent.clone();
         let f = self.folder.trim();
         if !f.is_empty() && !list.iter().any(|x| x == f) {
@@ -481,7 +481,7 @@ impl NewBar {
         }
         let mut out = Vec::new();
         for p in list {
-            let start_cb: Rc<dyn Fn()> = Rc::new(v.cb(|v| v.bar_start()));
+            let start_cb: Rc<dyn Fn(&mut View)> = Rc::new(|v: &mut View| v.bar_start());
             out.push(BarItem {
                 look: BarItemLook {
                     glyph: IC_FOLDER.into(),
@@ -500,7 +500,7 @@ impl NewBar {
                 label: "Other folder…".into(),
                 ..Default::default()
             },
-            run: Some(Rc::new(v.cb(|v| v.bar_edit("path")))),
+            run: Some(Rc::new(|v: &mut View| v.bar_edit("path"))),
         });
         if cfg!(target_os = "macos") && self.on.is_empty() {
             out.push(BarItem {
@@ -509,25 +509,24 @@ impl NewBar {
                     label: "Browse…".into(),
                     ..Default::default()
                 },
-                run: Some(Rc::new(v.cb(|v| v.bar_browse()))),
+                run: Some(Rc::new(|v: &mut View| v.bar_browse())),
             });
         }
         out
     }
 
-    pub fn choice_items(&self, v: &View) -> Vec<BarItem> {
+    pub fn choice_items(&self, _v: &View) -> Vec<BarItem> {
         let mut out: Vec<BarItem> = Vec::new();
-        let make_pick = |lbl: String, on: bool, f: Rc<dyn Fn()>| {
-            let close = v.cb(|v| v.bar_close_menu());
+        let make_pick = |lbl: String, on: bool, f: Rc<dyn Fn(&mut View)>| {
             BarItem {
                 look: BarItemLook {
                     label: lbl,
                     checked: on,
                     ..Default::default()
                 },
-                run: Some(Rc::new(move || {
-                    f();
-                    close();
+                run: Some(Rc::new(move |v: &mut View| {
+                    f(v);
+                    v.bar_close_menu();
                 })),
             }
         };
@@ -544,7 +543,7 @@ impl NewBar {
             "agent" => {
                 for p in &self.agents {
                     let p_clone = p.clone();
-                    let cb = Rc::new(v.cb(move |v| v.bar_set_provider(&p_clone)));
+                    let cb: Rc<dyn Fn(&mut View)> = Rc::new(move |v: &mut View| v.bar_set_provider(&p_clone));
                     out.push(make_pick(provider_name(p).to_string(), *p == self.provider, cb));
                 }
             }
@@ -554,7 +553,7 @@ impl NewBar {
                 for (i, m) in ms.into_iter().enumerate() {
                     let checked = (i == 0 && self.model.is_empty()) || (i > 0 && m == self.model);
                     let val = if i == 0 { String::new() } else { m.clone() };
-                    let cb = Rc::new(v.cb(move |v| v.bar_set_model(&val)));
+                    let cb: Rc<dyn Fn(&mut View)> = Rc::new(move |v: &mut View| v.bar_set_model(&val));
                     out.push(make_pick(m, checked, cb));
                 }
                 if let Some(effs) = &self.efforts {
@@ -565,7 +564,7 @@ impl NewBar {
                         let checked =
                             (i == 0 && self.effort.is_empty()) || (i > 0 && e == self.effort);
                         let val = if i == 0 { String::new() } else { e.clone() };
-                        let cb = Rc::new(v.cb(move |v| v.bar_set_effort(&val)));
+                        let cb: Rc<dyn Fn(&mut View)> = Rc::new(move |v: &mut View| v.bar_set_effort(&val));
                         out.push(make_pick(e, checked, cb));
                     }
                 }
@@ -573,7 +572,7 @@ impl NewBar {
             "mode" => {
                 for (i, &m) in MODES.iter().enumerate() {
                     let m_str = m.to_string();
-                    let cb = Rc::new(v.cb(move |v| v.bar_set_mode(&m_str)));
+                    let cb: Rc<dyn Fn(&mut View)> = Rc::new(move |v: &mut View| v.bar_set_mode(&m_str));
                     let mut item = make_pick(MODE_LABELS[i].to_string(), m == self.mode, cb);
                     if m == "bypassPermissions" {
                         item.look.detail = format!("{} {BYPASS_WARNING}", MODE_HELP[i]);
@@ -589,19 +588,19 @@ impl NewBar {
                 out.push(make_pick(
                     "Same folder".into(),
                     !self.wt,
-                    Rc::new(v.cb(|v| v.bar_set_wt(false))),
+                    Rc::new(|v: &mut View| v.bar_set_wt(false)),
                 ));
                 out.push(make_pick(
                     "New worktree on a new branch".into(),
                     self.wt,
-                    Rc::new(v.cb(|v| v.bar_set_wt(true))),
+                    Rc::new(|v: &mut View| v.bar_set_wt(true)),
                 ));
                 if self.wt && !self.base_vals.is_empty() {
                     out.push(make_section("Base"));
                     for (i, l) in self.base_labels.iter().enumerate() {
                         let val = self.base_vals[i].clone();
                         let checked = val == self.base;
-                        let cb = Rc::new(v.cb(move |v| v.bar_set_base(&val)));
+                        let cb: Rc<dyn Fn(&mut View)> = Rc::new(move |v: &mut View| v.bar_set_base(&val));
                         out.push(make_pick(l.clone(), checked, cb));
                     }
                 }
@@ -611,7 +610,7 @@ impl NewBar {
                     for (i, l) in self.host_labels.iter().enumerate() {
                         let name = self.host_names[i].clone();
                         let checked = name == self.on;
-                        let cb = Rc::new(v.cb(move |v| v.bar_set_host(&name)));
+                        let cb: Rc<dyn Fn(&mut View)> = Rc::new(move |v: &mut View| v.bar_set_host(&name));
                         out.push(make_pick(l.clone(), checked, cb));
                     }
                     if self.acc_names.len() >= 2 {
@@ -621,7 +620,7 @@ impl NewBar {
                     }
                 }
                 for (i, l) in self.acc_labels.iter().enumerate() {
-                    let cb = Rc::new(v.cb(move |v| v.bar_set_account(i)));
+                    let cb: Rc<dyn Fn(&mut View)> = Rc::new(move |v: &mut View| v.bar_set_account(i));
                     out.push(make_pick(l.clone(), i == self.acc_pick, cb));
                 }
             }
@@ -1449,7 +1448,7 @@ impl View {
                 self.bar_choose_folder(&folder);
                 b.borrow().prompt.focus();
             }
-            Ok(Some(f)) => f(),
+            Ok(Some(f)) => f(self),
             Ok(None) => {}
         }
     }
@@ -1469,7 +1468,7 @@ impl View {
             }
         };
         if let Some(f) = run {
-            f();
+            f(self);
         } else {
             self.bar_start();
         }
@@ -1988,5 +1987,67 @@ mod tests {
         assert!(!sibling.prop("effect").is_null(), "sibling should be blurred");
         v.unblur();
         assert!(sibling.prop("effect").is_null(), "sibling should be unblurred");
+    }
+
+    #[test]
+    fn newbar_other_folder_browse_and_choice_clicks_do_not_reborrow_view() {
+        let dir = tempfile::tempdir().unwrap();
+        let hub = Hub::new(Default::default(), dir.path().join("s.json").to_str().unwrap());
+        let vref = View::new(None, hub, false);
+        {
+            let mut v = vref.borrow_mut();
+            v.body = Some(panel());
+            v.bar_body_w = 1280.0;
+            v.bar_body_h = 800.0;
+            v.open_new();
+        }
+
+        // Click "Other folder…" through the exact v.cb(|v| v.bar_click(idx)) event path.
+        let (other_idx, browse_idx) = {
+            let v = vref.borrow();
+            let b = v.bar.get::<NewBar>().expect("NewBar open");
+            let bm = b.borrow();
+            let oi = bm.items.iter().position(|it| it.look.label == "Other folder…").expect("Other folder… item");
+            let bi = bm.items.iter().position(|it| it.look.label == "Browse…");
+            (oi, bi)
+        };
+        let click_other = vref.borrow().cb(move |v| v.bar_click(other_idx));
+        click_other();
+        {
+            let v = vref.borrow();
+            let b = v.bar.get::<NewBar>().unwrap();
+            assert_eq!(b.borrow().editing, "path", "Other folder… should open path editor");
+        }
+
+        // Exit path editor and test Browse… on macOS (pinned() is None in detached test, so no dialog spawned).
+        let stop_edit = vref.borrow().cb(|v| v.bar_back());
+        stop_edit();
+        if let Some(bi) = browse_idx {
+            let click_browse = vref.borrow().cb(move |v| v.bar_click(bi));
+            click_browse();
+        }
+
+        // Open a choice menu (worktree) and click an option + press Enter via v.cb without panicking.
+        let open_wt = vref.borrow().cb(|v| v.bar_open_chip("worktree"));
+        open_wt();
+        let click_wt = vref.borrow().cb(|v| v.bar_click(1));
+        click_wt();
+        {
+            let v = vref.borrow();
+            let b = v.bar.get::<NewBar>().unwrap();
+            assert!(b.borrow().wt, "clicking New worktree item should enable worktree mode");
+            assert_eq!(b.borrow().layer, BarLayer::Base, "choice click should close menu");
+        }
+
+        // Open mode menu and press Enter via bar_enter.
+        let open_mode = vref.borrow().cb(|v| v.bar_open_chip("mode"));
+        open_mode();
+        let press_enter = vref.borrow().cb(|v| v.bar_enter());
+        press_enter();
+        {
+            let v = vref.borrow();
+            let b = v.bar.get::<NewBar>().unwrap();
+            assert_eq!(b.borrow().layer, BarLayer::Base);
+        }
     }
 }

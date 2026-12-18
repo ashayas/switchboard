@@ -1662,20 +1662,29 @@ impl View {
             on(k, Box::new(|v| v.move_sel(-1)));
         }
         for k in ["enter", "o"] {
-            on(
-                k,
-                Box::new(|v| {
-                    if let Some(f) = v.ask_send.clone() {
-                        f();
-                    } else if let Some(c) =
-                        v.hooks.focus.as_ref().and_then(|h| h.focus_composer(v))
-                    {
-                        c.focus();
-                    } else if let Some(sel) = v.sel.clone() {
-                        v.open_focus_agent(&sel);
+            let me_ent = self.weak();
+            let _ = s.on_key(k, move || {
+                let Some(v_rc) = me_ent.upgrade() else { return };
+                let ask_send = {
+                    let mut v = v_rc.borrow_mut();
+                    if v.tour.is_some() {
+                        return;
                     }
-                }),
-            );
+                    if let Some(f) = v.ask_send.clone() {
+                        Some(f)
+                    } else {
+                        if let Some(c) = v.hooks.focus.as_ref().and_then(|h| h.focus_composer(&v)) {
+                            c.focus();
+                        } else if let Some(sel) = v.sel.clone() {
+                            v.open_focus_agent(&sel);
+                        }
+                        None
+                    }
+                };
+                if let Some(f) = ask_send {
+                    f();
+                }
+            });
         }
         on("a", Box::new(|v| v.answer(true, false)));
         on("shift+a", Box::new(|v| v.answer(true, true)));
